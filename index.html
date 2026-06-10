@@ -1,0 +1,4267 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>BookERP — Enterprise Resource Planning</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+
+  --sidebar-w: 260px;
+
+  --sidebar-collapsed: 64px;
+
+  --topbar-h: 56px;
+
+  --primary: #1e40af;
+
+  --primary-light: #dbeafe;
+
+  --primary-dark: #1e3a8a;
+
+  --accent: #0ea5e9;
+
+  --success: #16a34a;
+
+  --success-light: #dcfce7;
+
+  --warning: #d97706;
+
+  --warning-light: #fef3c7;
+
+  --danger: #dc2626;
+
+  --danger-light: #fee2e2;
+
+  --info: #0891b2;
+
+  --info-light: #e0f2fe;
+
+  --purple: #7c3aed;
+
+  --purple-light: #ede9fe;
+
+  --bg: #f0f4f8;
+
+  --surface: #ffffff;
+
+  --surface2: #f8fafc;
+
+  --border: #e2e8f0;
+
+  --border2: #cbd5e1;
+
+  --text: #0f172a;
+
+  --text2: #475569;
+
+  --text3: #94a3b8;
+
+  --sidebar-bg: #0f172a;
+
+  --sidebar-text: #94a3b8;
+
+  --sidebar-active: #3b82f6;
+
+  --sidebar-hover: rgba(255,255,255,0.06);
+
+  --radius: 8px;
+
+  --radius-lg: 12px;
+
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.05);
+
+  --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.05);
+
+  --shadow-lg: 0 10px 15px rgba(0,0,0,0.08), 0 4px 6px rgba(0,0,0,0.05);
+
+  --font: 'Inter', sans-serif;
+
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --transition: all 0.2s ease;
+
+}
+
+body { font-family: var(--font); background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5; overflow-x: hidden; }
+
+
+
+/* LAYOUT */
+
+#app { display: flex; min-height: 100vh; }
+
+#sidebar { width: var(--sidebar-w); background: var(--sidebar-bg); position: fixed; top: 0; left: 0; height: 100vh; z-index: 100; display: flex; flex-direction: column; transition: width 0.25s ease; overflow: hidden; }
+
+#sidebar.collapsed { width: var(--sidebar-collapsed); }
+
+#main { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; min-height: 100vh; transition: margin-left 0.25s ease; }
+
+#main.collapsed { margin-left: var(--sidebar-collapsed); }
+
+
+
+/* SIDEBAR */
+
+.sidebar-logo { padding: 0 16px; height: var(--topbar-h); display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.07); flex-shrink: 0; }
+
+.logo-icon { width: 32px; height: 32px; background: linear-gradient(135deg, #3b82f6, #0ea5e9); border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+.logo-icon svg { width: 18px; height: 18px; fill: white; }
+
+.logo-text { font-size: 16px; font-weight: 700; color: white; white-space: nowrap; }
+
+.logo-text span { color: #3b82f6; }
+
+.sidebar-nav { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 8px 0; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.1) transparent; }
+
+.sidebar-nav::-webkit-scrollbar { width: 4px; }
+
+.sidebar-nav::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+
+.nav-section { margin: 4px 0; }
+
+.nav-section-label { font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.3); text-transform: uppercase; letter-spacing: 0.08em; padding: 12px 20px 4px; white-space: nowrap; }
+
+#sidebar.collapsed .nav-section-label { display: none; }
+
+.nav-item { position: relative; }
+
+.nav-link { display: flex; align-items: center; gap: 10px; padding: 9px 16px; color: var(--sidebar-text); cursor: pointer; border-radius: 6px; margin: 1px 8px; transition: var(--transition); white-space: nowrap; user-select: none; text-decoration: none; }
+
+.nav-link:hover { background: var(--sidebar-hover); color: rgba(255,255,255,0.85); }
+
+.nav-link.active { background: rgba(59,130,246,0.15); color: #3b82f6; }
+
+.nav-link svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+.nav-link-text { font-size: 13.5px; font-weight: 450; }
+
+.nav-link .chevron { margin-left: auto; transition: transform 0.2s; opacity: 0.5; width: 14px; height: 14px; }
+
+.nav-link.open .chevron { transform: rotate(90deg); }
+
+#sidebar.collapsed .nav-link-text, #sidebar.collapsed .chevron { display: none; }
+
+#sidebar.collapsed .nav-link { justify-content: center; padding: 10px; }
+
+.nav-submenu { overflow: hidden; max-height: 0; transition: max-height 0.25s ease; }
+
+.nav-submenu.open { max-height: 500px; }
+
+#sidebar.collapsed .nav-submenu { display: none; }
+
+.nav-sublink { display: flex; align-items: center; gap: 8px; padding: 7px 16px 7px 44px; color: rgba(148,163,184,0.8); cursor: pointer; font-size: 13px; border-radius: 6px; margin: 1px 8px; transition: var(--transition); white-space: nowrap; }
+
+.nav-sublink:hover { background: var(--sidebar-hover); color: rgba(255,255,255,0.8); }
+
+.nav-sublink.active { color: #93c5fd; background: rgba(59,130,246,0.1); }
+
+.nav-sublink::before { content: ''; width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: 0.5; flex-shrink: 0; }
+
+.sidebar-bottom { padding: 12px 8px; border-top: 1px solid rgba(255,255,255,0.07); flex-shrink: 0; }
+
+.sidebar-toggle { width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px; background: none; border: none; color: var(--sidebar-text); cursor: pointer; border-radius: 6px; transition: var(--transition); }
+
+.sidebar-toggle:hover { background: var(--sidebar-hover); color: white; }
+
+
+
+/* TOPBAR */
+
+#topbar { height: var(--topbar-h); background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; padding: 0 20px; position: sticky; top: 0; z-index: 50; }
+
+.topbar-breadcrumb { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text2); }
+
+.topbar-breadcrumb .current { color: var(--text); font-weight: 500; }
+
+.topbar-breadcrumb .sep { color: var(--text3); }
+
+.topbar-search { flex: 1; max-width: 380px; margin-left: auto; position: relative; }
+
+.topbar-search input { width: 100%; height: 34px; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 0 12px 0 34px; font-size: 13px; font-family: var(--font); color: var(--text); outline: none; transition: var(--transition); }
+
+.topbar-search input:focus { border-color: var(--primary); background: white; }
+
+.topbar-search .search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text3); }
+
+.topbar-actions { display: flex; align-items: center; gap: 6px; margin-left: 8px; }
+
+.topbar-btn { width: 34px; height: 34px; border: 1px solid var(--border); background: var(--surface); border-radius: 6px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text2); transition: var(--transition); position: relative; }
+
+.topbar-btn:hover { background: var(--bg); border-color: var(--border2); color: var(--text); }
+
+.badge-dot { position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; background: var(--danger); border-radius: 50%; border: 1.5px solid white; }
+
+.topbar-profile { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 6px; cursor: pointer; transition: var(--transition); }
+
+.topbar-profile:hover { background: var(--bg); }
+
+.profile-avatar { width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, #3b82f6, #0ea5e9); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: white; }
+
+.profile-info { line-height: 1.3; }
+
+.profile-name { font-size: 13px; font-weight: 500; color: var(--text); }
+
+.profile-role { font-size: 11px; color: var(--text3); }
+
+
+
+/* PAGE CONTENT */
+
+#page-content { flex: 1; padding: 24px; }
+
+.page { display: none; }
+
+.page.active { display: block; animation: fadeIn 0.2s ease; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+.page-header { margin-bottom: 24px; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+
+.page-title { font-size: 22px; font-weight: 700; color: var(--text); letter-spacing: -0.3px; }
+
+.page-subtitle { font-size: 13px; color: var(--text2); margin-top: 3px; }
+
+.page-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+
+
+/* BUTTONS */
+
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; font-size: 13px; font-weight: 500; font-family: var(--font); border-radius: 6px; cursor: pointer; border: none; transition: var(--transition); white-space: nowrap; }
+
+.btn svg { width: 15px; height: 15px; }
+
+.btn-primary { background: var(--primary); color: white; }
+
+.btn-primary:hover { background: var(--primary-dark); }
+
+.btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border2); }
+
+.btn-secondary:hover { background: var(--bg); }
+
+.btn-success { background: var(--success); color: white; }
+
+.btn-success:hover { background: #15803d; }
+
+.btn-warning { background: var(--warning); color: white; }
+
+.btn-danger { background: var(--danger); color: white; }
+
+.btn-danger:hover { background: #b91c1c; }
+
+.btn-ghost { background: transparent; color: var(--text2); border: 1px solid transparent; }
+
+.btn-ghost:hover { background: var(--bg); color: var(--text); }
+
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+
+.btn-lg { padding: 10px 20px; font-size: 14px; }
+
+.btn-icon { width: 32px; height: 32px; padding: 0; justify-content: center; }
+
+
+
+/* CARDS */
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow); }
+
+.card-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+.card-title { font-size: 14px; font-weight: 600; color: var(--text); }
+
+.card-body { padding: 20px; }
+
+.card-footer { padding: 12px 20px; border-top: 1px solid var(--border); background: var(--surface2); border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+
+
+
+/* KPI CARDS */
+
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; margin-bottom: 24px; }
+
+.kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; box-shadow: var(--shadow); cursor: pointer; transition: var(--transition); }
+
+.kpi-card:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); border-color: var(--border2); }
+
+.kpi-icon { width: 38px; height: 38px; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+
+.kpi-icon svg { width: 20px; height: 20px; }
+
+.kpi-value { font-size: 24px; font-weight: 700; color: var(--text); letter-spacing: -0.5px; line-height: 1; margin-bottom: 4px; }
+
+.kpi-label { font-size: 12px; color: var(--text2); font-weight: 400; }
+
+.kpi-change { font-size: 11px; font-weight: 500; margin-top: 6px; display: flex; align-items: center; gap: 3px; }
+
+.kpi-change.up { color: var(--success); }
+
+.kpi-change.down { color: var(--danger); }
+
+.kpi-change.neutral { color: var(--text3); }
+
+.kpi-blue .kpi-icon { background: var(--primary-light); color: var(--primary); }
+
+.kpi-green .kpi-icon { background: var(--success-light); color: var(--success); }
+
+.kpi-orange .kpi-icon { background: var(--warning-light); color: var(--warning); }
+
+.kpi-red .kpi-icon { background: var(--danger-light); color: var(--danger); }
+
+.kpi-purple .kpi-icon { background: var(--purple-light); color: var(--purple); }
+
+.kpi-cyan .kpi-icon { background: var(--info-light); color: var(--info); }
+
+
+
+/* CHARTS */
+
+.charts-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 24px; }
+
+.charts-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+
+.chart-container { position: relative; }
+
+canvas { max-width: 100%; }
+
+
+
+/* TABLES */
+
+.table-wrap { overflow-x: auto; }
+
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+
+thead th { padding: 10px 14px; text-align: left; font-size: 11px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.05em; background: var(--surface2); border-bottom: 1px solid var(--border); white-space: nowrap; }
+
+tbody td { padding: 11px 14px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: middle; }
+
+tbody tr:last-child td { border-bottom: none; }
+
+tbody tr:hover { background: #f8fafc; }
+
+tbody tr { cursor: pointer; }
+
+.td-code { font-family: var(--font-mono); font-size: 12px; color: var(--text2); }
+
+.td-bold { font-weight: 500; }
+
+
+
+/* BADGES */
+
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 500; white-space: nowrap; }
+
+.badge-success { background: var(--success-light); color: #15803d; }
+
+.badge-warning { background: var(--warning-light); color: #92400e; }
+
+.badge-danger { background: var(--danger-light); color: #991b1b; }
+
+.badge-info { background: var(--info-light); color: #0e7490; }
+
+.badge-blue { background: var(--primary-light); color: var(--primary-dark); }
+
+.badge-purple { background: var(--purple-light); color: #5b21b6; }
+
+.badge-gray { background: #f1f5f9; color: var(--text2); }
+
+
+
+/* FILTERS */
+
+.filters-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+
+.filter-input { height: 32px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 0 10px; font-size: 13px; font-family: var(--font); color: var(--text); outline: none; }
+
+.filter-input:focus { border-color: var(--primary); }
+
+.filter-select { height: 32px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 0 28px 0 10px; font-size: 13px; font-family: var(--font); color: var(--text); outline: none; cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 8px center; }
+
+.filter-select:focus { border-color: var(--primary); }
+
+.search-input-wrap { position: relative; }
+
+.search-input-wrap input { padding-left: 30px; }
+
+.search-input-wrap .si { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); color: var(--text3); width: 14px; height: 14px; }
+
+
+
+/* FORMS */
+
+.form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+
+.form-grid-2 { grid-template-columns: repeat(2, 1fr); }
+
+.form-grid-3 { grid-template-columns: repeat(3, 1fr); }
+
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+
+.form-group.span-2 { grid-column: span 2; }
+
+.form-group.span-3 { grid-column: span 3; }
+
+.form-group.span-full { grid-column: 1 / -1; }
+
+label { font-size: 12px; font-weight: 500; color: var(--text2); }
+
+.form-control { height: 36px; background: var(--surface); border: 1px solid var(--border2); border-radius: 6px; padding: 0 12px; font-size: 13px; font-family: var(--font); color: var(--text); outline: none; transition: var(--transition); }
+
+.form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(30,64,175,0.08); }
+
+textarea.form-control { height: auto; padding: 10px 12px; resize: vertical; min-height: 80px; }
+
+select.form-control { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; background-color: var(--surface); padding-right: 30px; cursor: pointer; }
+
+.form-hint { font-size: 11px; color: var(--text3); }
+
+.form-section { margin-bottom: 24px; }
+
+.form-section-title { font-size: 13px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+
+
+
+/* TABS */
+
+.tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+
+.tab { padding: 10px 16px; font-size: 13px; font-weight: 500; color: var(--text2); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: var(--transition); white-space: nowrap; }
+
+.tab:hover { color: var(--text); }
+
+.tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+
+
+/* STATUS indicators */
+
+.status-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+
+.status-active { background: var(--success); }
+
+.status-inactive { background: var(--text3); }
+
+.status-warning { background: var(--warning); }
+
+.status-danger { background: var(--danger); }
+
+
+
+/* MODALS */
+
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px; animation: fadeIn 0.15s ease; }
+
+.modal { background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); width: 100%; max-width: 860px; max-height: 90vh; display: flex; flex-direction: column; }
+
+.modal-lg { max-width: 1100px; }
+
+.modal-sm { max-width: 480px; }
+
+.modal-header { padding: 18px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+
+.modal-title { font-size: 16px; font-weight: 600; color: var(--text); }
+
+.modal-body { padding: 24px; overflow-y: auto; flex: 1; }
+
+.modal-footer { padding: 14px 24px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-shrink: 0; background: var(--surface2); border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+
+.modal-close { width: 28px; height: 28px; border: none; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; border-radius: 4px; color: var(--text3); }
+
+.modal-close:hover { background: var(--bg); color: var(--text); }
+
+
+
+/* ALERTS */
+
+.alert { padding: 12px 16px; border-radius: var(--radius); display: flex; align-items: flex-start; gap: 10px; margin-bottom: 16px; border: 1px solid; }
+
+.alert svg { width: 16px; height: 16px; flex-shrink: 0; margin-top: 1px; }
+
+.alert-warning { background: var(--warning-light); border-color: #fcd34d; color: #78350f; }
+
+.alert-info { background: var(--info-light); border-color: #7dd3fc; color: #0c4a6e; }
+
+.alert-success { background: var(--success-light); border-color: #86efac; color: #14532d; }
+
+.alert-danger { background: var(--danger-light); border-color: #fca5a5; color: #7f1d1d; }
+
+
+
+/* PROGRESS */
+
+.progress { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+
+.progress-bar { height: 100%; border-radius: 3px; transition: width 0.5s ease; }
+
+
+
+/* CHIP */
+
+.chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 20px; font-size: 12px; color: var(--text2); }
+
+
+
+/* POS Specific */
+
+.pos-layout { display: grid; grid-template-columns: 1fr 360px; gap: 16px; height: calc(100vh - var(--topbar-h) - 80px); }
+
+.pos-left { display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
+
+.pos-right { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); display: flex; flex-direction: column; }
+
+
+
+/* WORKFLOW */
+
+.workflow-step { display: flex; align-items: flex-start; gap: 14px; padding: 16px 0; }
+
+.workflow-line { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
+
+.step-circle { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex-shrink: 0; }
+
+.step-connector { width: 2px; height: 40px; background: var(--border); margin: 4px 0; }
+
+.step-done { background: var(--success-light); color: var(--success); border: 2px solid var(--success); }
+
+.step-active { background: var(--primary-light); color: var(--primary); border: 2px solid var(--primary); }
+
+.step-pending { background: var(--surface2); color: var(--text3); border: 2px solid var(--border); }
+
+
+
+/* AI INSIGHTS */
+
+.ai-card { background: linear-gradient(135deg, #1e1b4b, #312e81); border-radius: var(--radius-lg); padding: 20px; color: white; position: relative; overflow: hidden; }
+
+.ai-card::before { content: ''; position: absolute; top: -50%; right: -20%; width: 250px; height: 250px; background: rgba(99,102,241,0.15); border-radius: 50%; }
+
+.ai-badge { display: inline-flex; align-items: center; gap: 5px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 20px; padding: 4px 10px; font-size: 11px; font-weight: 500; margin-bottom: 10px; }
+
+.ai-pulse { width: 7px; height: 7px; background: #a5f3fc; border-radius: 50%; animation: pulse 1.5s infinite; }
+
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+
+
+/* INVOICE PRINT */
+
+.invoice-preview { background: white; border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+
+.invoice-header { background: var(--primary); color: white; padding: 28px 32px; }
+
+.invoice-body { padding: 28px 32px; }
+
+
+
+/* SUPPLIER COMPARISON */
+
+.comparison-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+.comp-card { border-radius: var(--radius-lg); border: 2px solid var(--border); padding: 18px; cursor: pointer; transition: var(--transition); }
+
+.comp-card:hover { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(14,165,233,0.1); }
+
+.comp-card.selected { border-color: var(--primary); background: var(--primary-light); }
+
+.comp-rank { width: 28px; height: 28px; border-radius: 50%; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+
+
+
+/* DIVIDER */
+
+.divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+
+
+/* GRID HELPERS */
+
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+.flex { display: flex; }
+
+.flex-center { display: flex; align-items: center; }
+
+.flex-between { display: flex; align-items: center; justify-content: space-between; }
+
+.gap-6 { gap: 6px; }
+
+.gap-8 { gap: 8px; }
+
+.gap-12 { gap: 12px; }
+
+.gap-16 { gap: 16px; }
+
+.mt-8 { margin-top: 8px; }
+
+.mt-16 { margin-top: 16px; }
+
+.mt-24 { margin-top: 24px; }
+
+.mb-8 { margin-bottom: 8px; }
+
+.mb-16 { margin-bottom: 16px; }
+
+.mb-24 { margin-bottom: 24px; }
+
+.text-right { text-align: right; }
+
+.text-center { text-align: center; }
+
+.text-sm { font-size: 12px; }
+
+.text-muted { color: var(--text2); }
+
+.font-mono { font-family: var(--font-mono); }
+
+.font-medium { font-weight: 500; }
+
+.font-semibold { font-weight: 600; }
+
+.font-bold { font-weight: 700; }
+
+.w-full { width: 100%; }
+
+
+
+/* Scrollbar */
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+
+::-webkit-scrollbar-track { background: transparent; }
+
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+#toast-container { position: fixed; right: 16px; bottom: 16px; z-index: 1200; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+
+.toast { min-width: 240px; max-width: 340px; padding: 10px 12px; border-radius: 12px; background: rgba(17,24,39,0.96); color: #fff; box-shadow: 0 18px 30px rgba(15,23,42,0.25); border: 1px solid rgba(255,255,255,0.08); font-size: 13px; line-height: 1.4; pointer-events: auto; }
+
+.toast.success { background: linear-gradient(135deg, rgba(16,185,129,0.98), rgba(5,150,105,0.98)); }
+
+.toast.warning { background: linear-gradient(135deg, rgba(245,158,11,0.98), rgba(217,119,6,0.98)); }
+
+.toast.info { background: linear-gradient(135deg, rgba(59,130,246,0.98), rgba(37,99,235,0.98)); }
+
+</style>
+
+</head>
+
+<body>
+
+<div id="app">
+
+
+
+<!-- SIDEBAR -->
+
+<nav id="sidebar">
+
+  <div class="sidebar-logo">
+
+    <div class="logo-icon">
+
+      <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+
+    </div>
+
+    <span class="logo-text">Book<span>ERP</span></span>
+
+  </div>
+
+  <div class="sidebar-nav">
+
+    <div class="nav-section">
+
+      <div class="nav-link active" onclick="showPage('dashboard')">
+
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+
+        <span class="nav-link-text">Dashboard</span>
+
+      </div>
+
+    </div>
+
+    <div class="nav-section">
+
+      <div class="nav-section-label">Catalog</div>
+
+      <div class="nav-item">
+
+        <div class="nav-link" onclick="toggleMenu(this,'products-menu')">
+
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+
+          <span class="nav-link-text">Products</span>
+
+          <svg class="chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+
+        </div>
+
+        <div class="nav-submenu" id="products-menu">
+
+          <div class="nav-sublink" onclick="showPage('product-master')">Product Master</div>
+
+          <div class="nav-sublink" onclick="showPage('add-product')">Add Product</div>
+
+          <div class="nav-sublink" onclick="showPage('bulk-import')">Bulk Import</div>
+
+          <div class="nav-sublink" onclick="showPage('categories')">Categories</div>
+
+          <div class="nav-sublink" onclick="showPage('boards')">Boards</div>
+
+          <div class="nav-sublink" onclick="showPage('publishers')">Publishers</div>
+
+          <div class="nav-sublink" onclick="showPage('authors')">Authors</div>
+
+          <div class="nav-sublink" onclick="showPage('brands')">Brands</div>
+
+          <div class="nav-sublink" onclick="showPage('price-management')">Price Management</div>
+
+          <div class="nav-sublink" onclick="showPage('barcode-management')">Barcode Management</div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="nav-section">
+
+      <div class="nav-section-label">Operations</div>
+
+      <div class="nav-item">
+
+        <div class="nav-link" onclick="toggleMenu(this,'inventory-menu')">
+
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75"><path d="M5 8h14M5 8a2 2 0 1 0-4 0v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 1 0-4 0m-4 0V5a4 4 0 0 0-8 0v3"/></svg>
+
+          <span class="nav-link-text">Inventory</span>
+
+          <svg class="chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+
+        </div>
+
+        <div class="nav-submenu" id="inventory-menu">
+
+          <div class="nav-sublink" onclick="showPage('current-stock')">Current Stock</div>
+
+          <div class="nav-sublink" onclick="showPage('stock-movement')">Stock Movement</div>
+
+          <div class="nav-sublink" onclick="showPage('stock-transfer')">Stock Transfer</div>
+
+          <div class="nav-sublink" onclick="showPage('stock-adjustment')">Stock Adjustment</div>
+
+          <div class="nav-sublink" onclick="showPage('stock-aging')">Stock Aging</div>
+
+          <div class="nav-sublink" onclick="showPage('inventory-valuation')">Inventory Valuation</div>
+
+          <div class="nav-sublink" onclick="showPage('low-stock')">Low Stock</div>
+
+          <div class="nav-sublink" onclick="showPage('out-of-stock')">Out of Stock</div>
+
+        </div>
+
+      </div>
+
+      <div class="nav-item">
+
+        <div class="nav-link" onclick="toggleMenu(this,'purchase-menu')">
+
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+
+          <span class="nav-link-text">Purchase</span>
+
+          <svg class="chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+
+        </div>
+
+        <div class="nav-submenu" id="purchase-menu">
+
+          <div class="nav-sublink" onclick="showPage('purchase-orders')">Purchase Orders</div>
+
+          <div class="nav-sublink" onclick="showPage('supplier-quotations')">Supplier Quotations</div>
+
+          <div class="nav-sublink" onclick="showPage('supplier-comparison')">Supplier Comparison</div>
+
+          <div class="nav-sublink" onclick="showPage('auto-purchase')">Auto Purchase Orders</div>
+
+          <div class="nav-sublink" onclick="showPage('goods-receipt')">Goods Receipt</div>
+
+          <div class="nav-sublink" onclick="showPage('purchase-return')">Purchase Return</div>
+
+          <div class="nav-sublink" onclick="showPage('supplier-ledger')">Supplier Ledger</div>
+
+        </div>
+
+      </div>
+
+      <div class="nav-item">
+
+        <div class="nav-link" onclick="toggleMenu(this,'sales-menu')">
+
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9 12 2 2 4-4"/></svg>
+
+          <span class="nav-link-text">Sales</span>
+
+          <svg class="chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+
+        </div>
+
+        <div class="nav-submenu" id="sales-menu">
+
+          <div class="nav-sublink" onclick="showPage('sales-invoice')">Sales Invoice</div>
+
+          <div class="nav-sublink" onclick="showPage('pos-billing')">POS Billing</div>
+
+          <div class="nav-sublink" onclick="showPage('sales-orders')">Sales Orders</div>
+
+          <div class="nav-sublink" onclick="showPage('delivery-challan')">Delivery Challan</div>
+
+          <div class="nav-sublink" onclick="showPage('sales-return')">Sales Return</div>
+
+          <div class="nav-sublink" onclick="showPage('customer-ledger')">Customer Ledger</div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="nav-section">
+
+      <div class="nav-section-label">Intelligence</div>
+
+      <div class="nav-item">
+
+        <div class="nav-link" onclick="toggleMenu(this,'reports-menu')">
+
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+
+          <span class="nav-link-text">Reports</span>
+
+          <svg class="chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+
+        </div>
+
+        <div class="nav-submenu" id="reports-menu">
+
+          <div class="nav-sublink" onclick="showPage('reports')">Report Center</div>
+
+          <div class="nav-sublink" onclick="showPage('reports')">Product Reports</div>
+
+          <div class="nav-sublink" onclick="showPage('reports')">Inventory Reports</div>
+
+          <div class="nav-sublink" onclick="showPage('reports')">Sales Reports</div>
+
+          <div class="nav-sublink" onclick="showPage('reports')">GST Reports</div>
+
+          <div class="nav-sublink" onclick="showPage('reports')">Financial Reports</div>
+
+        </div>
+
+      </div>
+
+      <div class="nav-link" onclick="showPage('analytics')">
+
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+
+        <span class="nav-link-text">Analytics & AI</span>
+
+      </div>
+
+    </div>
+
+    <div class="nav-section">
+
+      <div class="nav-section-label">More</div>
+
+      <div class="nav-link" onclick="showPage('supplier-portal')">
+
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+
+        <span class="nav-link-text">Supplier Portal</span>
+
+      </div>
+
+      <div class="nav-link" onclick="showPage('print-center')">
+
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+
+        <span class="nav-link-text">Print Center</span>
+
+      </div>
+
+      <div class="nav-link" onclick="showPage('settings')">
+
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+
+        <span class="nav-link-text">Settings</span>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="sidebar-bottom">
+
+    <button class="sidebar-toggle" onclick="toggleSidebar()">
+
+      <svg id="sidebar-toggle-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="width:16px;height:16px;flex-shrink:0"><path d="m11 19-7-7 7-7M18 5l-7 7 7 7"/></svg>
+
+      <span class="nav-link-text" style="font-size:12px;color:rgba(148,163,184,0.7)">Collapse</span>
+
+    </button>
+
+  </div>
+
+</nav>
+
+
+
+<!-- MAIN -->
+
+<div id="main">
+
+  <!-- TOPBAR -->
+
+  <header id="topbar">
+
+    <div class="topbar-breadcrumb">
+
+      <span id="bc-module">Dashboard</span>
+
+      <span class="sep" id="bc-sep" style="display:none">›</span>
+
+      <span class="current" id="bc-page"></span>
+
+    </div>
+
+    <div class="topbar-search">
+
+      <svg class="search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="width:14px;height:14px"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+
+      <input type="text" placeholder="Search products, orders, suppliers..." id="global-search">
+
+    </div>
+
+    <div class="topbar-actions">
+
+      <div class="topbar-btn" title="Notifications">
+
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75" style="width:16px;height:16px"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+
+        <div class="badge-dot"></div>
+
+      </div>
+
+      <div class="topbar-btn" title="Help">
+
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75" style="width:16px;height:16px"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+
+      </div>
+
+    </div>
+
+    <div class="topbar-profile">
+
+      <div class="profile-avatar">RK</div>
+
+      <div class="profile-info">
+
+        <div class="profile-name">Rajesh Kumar</div>
+
+        <div class="profile-role">Admin</div>
+
+      </div>
+
+    </div>
+
+  </header>
+
+
+
+  <!-- PAGE CONTENT -->
+
+  <div id="page-content">
+
+
+
+    <!-- ==================== DASHBOARD ==================== -->
+
+    <div class="page active" id="page-dashboard">
+
+      <div class="page-header">
+
+        <div>
+
+          <div class="page-title">Dashboard</div>
+
+          <div class="page-subtitle">Wednesday, 11 June 2025 — Welcome back, Rajesh!</div>
+
+        </div>
+
+        <div class="page-actions">
+
+          <button class="btn btn-secondary btn-sm" onclick="showPage('reports')">
+
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="width:13px;height:13px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+
+            Export Report
+
+          </button>
+
+          <button class="btn btn-primary btn-sm" onclick="showPage('sales-invoice')">
+
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="width:13px;height:13px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+
+            New Sale
+
+          </button>
+
+        </div>
+
+      </div>
+
+      <div class="alert alert-warning" style="margin-bottom:16px">
+
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+
+        <div><strong>18 products</strong> are below minimum stock level. <span style="color:var(--primary);cursor:pointer;font-weight:500" onclick="showPage('low-stock')">Review now →</span></div>
+
+      </div>
+
+      <div class="kpi-grid">
+
+        <div class="kpi-card kpi-blue" onclick="showPage('product-master')">
+
+          <div class="kpi-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+
+          <div class="kpi-value">4,218</div>
+
+          <div class="kpi-label">Total Products</div>
+
+          <div class="kpi-change up">↑ 42 this month</div>
+
+        </div>
+
+        <div class="kpi-card kpi-purple" onclick="showPage('categories')">
+
+          <div class="kpi-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></div>
+
+          <div class="kpi-value">28</div>
+
+          <div class="kpi-label">Categories</div>
+
+          <div class="kpi-change neutral">→ No change</div>
+
+        </div>
+
+        <div class="kpi-card kpi-cyan" onclick="showPage('publishers')">
+
+          <div class="kpi-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9" x2="9" y2="21"/></svg></div>
+
+          <div class="kpi-value">186</div>
+
+          <div class="kpi-label">Publishers</div>
+
+          <div class="kpi-change up">↑ 5 new</div>
+
+        </div>
+
+        <div class="kpi-card kpi-green" onclick="showPage('boards')">
+
+          <div class="kpi-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
+
+          <div class="kpi-value">12</div>
+
+          <div class="kpi-label">Boards</div>
+
+          <div class="kpi-change neutral">→ CBSE, ICSE +10</div>
+
+        </div>
+
+        <div class="kpi-card kpi-orange" onclick="showPage('purchase-orders')">
+
+          <div class="kpi-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+
+          <div class="kpi-value">64</div>
+
+          <div class="kpi-label">Total Suppliers</div>
+
+          <div class="kpi-change up">↑ 3 new</div>
+
+        </div>
+
+        <div class="kpi-card kpi-green" onclick="showPage('sales-invoice')">
+
+          <div class="kpi-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+
+          <div class="kpi-value">₹84,320</div>
+
+          <div class="kpi-label">Today's Sales</div>
+
+          <div class="kpi-change up">↑ 12% vs yesterday</div>
+
+        </div>
+
+        <div class="kpi-card kpi-blue" onclick="showPage('sales-orders')">
+
+          <div class="kpi-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
+
+          <div class="kpi-value">₹18.4L</div>
+
+          <div class="kpi-label">Monthly Sales</div>
+
+          <div class="kpi-change up">↑ 8.3% vs last month</div>
+
+        </div>
+
+        <div class="kpi-card kpi-orange" onclick="showPage('low-stock')">
+
+          <div class="kpi-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/></svg></div>
+
+          <div class="kpi-value">18</div>
+
+          <div class="kpi-label">Low Stock</div>
+
+          <div class="kpi-change down">↓ needs reorder</div>
+
+        </div>
+
+        <div class="kpi-card kpi-red" onclick="showPage('out-of-stock')">
+
+          <div class="kpi-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div>
+
+          <div class="kpi-value">7</div>
+
+          <div class="kpi-label">Out of Stock</div>
+
+          <div class="kpi-change down">↑ 2 new today</div>
+
+        </div>
+
+        <div class="kpi-card kpi-cyan" onclick="showPage('purchase-orders')">
+
+          <div class="kpi-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></div>
+
+          <div class="kpi-value">11</div>
+
+          <div class="kpi-label">Pending POs</div>
+
+          <div class="kpi-change neutral">3 awaiting confirm</div>
+
+        </div>
+
+        <div class="kpi-card kpi-purple" onclick="showPage('analytics')">
+
+          <div class="kpi-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+
+          <div class="kpi-value">142</div>
+
+          <div class="kpi-label">Fast Moving</div>
+
+          <div class="kpi-change up">↑ 18 items surging</div>
+
+        </div>
+
+        <div class="kpi-card kpi-orange" onclick="showPage('analytics')">
+
+          <div class="kpi-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+
+          <div class="kpi-value">89</div>
+
+          <div class="kpi-label">Slow Moving</div>
+
+          <div class="kpi-change down">↑ review needed</div>
+
+        </div>
+
+      </div>
+
+      <div class="charts-grid">
+
+        <div class="card">
+
+          <div class="card-header"><span class="card-title">Monthly Sales Trend</span><select class="filter-select" style="font-size:12px;height:28px">
+
+            <option>FY 2024-25</option><option>FY 2023-24</option>
+
+          </select></div>
+
+          <div class="card-body" style="padding:16px 20px 20px"><canvas id="salesTrendChart" height="180"></canvas></div>
+
+        </div>
+
+        <div class="card">
+
+          <div class="card-header"><span class="card-title">Category-wise Sales</span></div>
+
+          <div class="card-body" style="padding:16px 20px 20px"><canvas id="categoryChart" height="180"></canvas></div>
+
+        </div>
+
+      </div>
+
+      <div class="charts-row">
+
+        <div class="card">
+
+          <div class="card-header"><span class="card-title">Top Selling Products</span></div>
+
+          <div class="card-body" style="padding:12px 16px"><canvas id="topProductsChart" height="160"></canvas></div>
+
+        </div>
+
+        <div class="card">
+
+          <div class="card-header"><span class="card-title">Supplier Performance</span></div>
+
+          <div class="card-body" style="padding:12px 16px"><canvas id="supplierChart" height="160"></canvas></div>
+
+        </div>
+
+        <div class="card">
+
+          <div class="card-header"><span class="card-title">Purchase Trend</span></div>
+
+          <div class="card-body" style="padding:12px 16px"><canvas id="purchaseTrendChart" height="160"></canvas></div>
+
+        </div>
+
+      </div>
+
+      <div class="grid-2">
+
+        <div class="card">
+
+          <div class="card-header"><span class="card-title">Recent Transactions</span><button class="btn btn-ghost btn-sm" onclick="showPage('sales-invoice')">View All</button></div>
+
+          <div class="table-wrap">
+
+            <table>
+
+              <thead><tr><th>Invoice #</th><th>Customer</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+
+              <tbody>
+
+                <tr onclick="showPage('sales-invoice')"><td class="td-code font-mono">INV-2025-1847</td><td class="td-bold">Sunita Sharma</td><td class="font-semibold">₹3,240</td><td><span class="badge badge-success">Paid</span></td><td class="text-muted">Today 3:42 PM</td></tr>
+
+                <tr onclick="showPage('sales-invoice')"><td class="td-code font-mono">INV-2025-1846</td><td class="td-bold">Rajiv School</td><td class="font-semibold">₹18,650</td><td><span class="badge badge-success">Paid</span></td><td class="text-muted">Today 1:15 PM</td></tr>
+
+                <tr onclick="showPage('sales-invoice')"><td class="td-code font-mono">INV-2025-1845</td><td class="td-bold">Meena Patel</td><td class="font-semibold">₹890</td><td><span class="badge badge-warning">Pending</span></td><td class="text-muted">Today 11:30 AM</td></tr>
+
+                <tr onclick="showPage('sales-invoice')"><td class="td-code font-mono">INV-2025-1844</td><td class="td-bold">DPS Noida</td><td class="font-semibold">₹42,100</td><td><span class="badge badge-success">Paid</span></td><td class="text-muted">Yesterday</td></tr>
+
+                <tr onclick="showPage('sales-invoice')"><td class="td-code font-mono">INV-2025-1843</td><td class="td-bold">Rohan Arts</td><td class="font-semibold">₹5,600</td><td><span class="badge badge-danger">Overdue</span></td><td class="text-muted">10 Jun</td></tr>
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+        </div>
+
+        <div class="card">
+
+          <div class="card-header"><span class="card-title">Pending Purchase Orders</span><button class="btn btn-ghost btn-sm" onclick="showPage('purchase-orders')">View All</button></div>
+
+          <div class="table-wrap">
+
+            <table>
+
+              <thead><tr><th>PO #</th><th>Supplier</th><th>Amount</th><th>Status</th><th>Due</th></tr></thead>
+
+              <tbody>
+
+                <tr onclick="showPage('purchase-orders')"><td class="td-code font-mono">PO-2025-441</td><td class="td-bold">S Chand & Co.</td><td class="font-semibold">₹96,500</td><td><span class="badge badge-warning">Awaiting</span></td><td class="text-muted">12 Jun</td></tr>
+
+                <tr onclick="showPage('purchase-orders')"><td class="td-code font-mono">PO-2025-440</td><td class="td-bold">Navneet Pub.</td><td class="font-semibold">₹54,300</td><td><span class="badge badge-info">Confirmed</span></td><td class="text-muted">14 Jun</td></tr>
+
+                <tr onclick="showPage('purchase-orders')"><td class="td-code font-mono">PO-2025-439</td><td class="td-bold">Camlin Ltd.</td><td class="font-semibold">₹28,900</td><td><span class="badge badge-success">Dispatched</span></td><td class="text-muted">11 Jun</td></tr>
+
+                <tr onclick="showPage('purchase-orders')"><td class="td-code font-mono">PO-2025-438</td><td class="td-bold">Orient Bell</td><td class="font-semibold">₹15,200</td><td><span class="badge badge-warning">Awaiting</span></td><td class="text-muted">15 Jun</td></tr>
+
+                <tr onclick="showPage('purchase-orders')"><td class="td-code font-mono">PO-2025-437</td><td class="td-bold">Oxford Press</td><td class="font-semibold">₹38,700</td><td><span class="badge badge-danger">Delayed</span></td><td class="text-muted">8 Jun</td></tr>
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+
+    <!-- ==================== PRODUCT MASTER ==================== -->
+
+    <div class="page" id="page-product-master">
+
+      <div class="page-header">
+
+        <div><div class="page-title">Product Master</div><div class="page-subtitle">4,218 products across 28 categories</div></div>
+
+        <div class="page-actions">
+
+          <button class="btn btn-secondary btn-sm">
+
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="width:13px;height:13px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+
+            Export
+
+          </button>
+
+          <button class="btn btn-secondary btn-sm" onclick="showPage('bulk-import')">Bulk Import</button>
+
+          <button class="btn btn-primary btn-sm" onclick="showPage('add-product')">
+
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="width:13px;height:13px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+
+            Add Product
+
+          </button>
+
+        </div>
+
+      </div>
+
+      <div class="card mb-16">
+
+        <div class="card-body" style="padding:14px 16px">
+
+          <div class="filters-bar" style="margin:0">
+
+            <div class="search-input-wrap">
+
+              <svg class="si" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+
+              <input class="filter-input" style="width:220px" placeholder="Search by name, code, ISBN...">
+
+            </div>
+
+            <select class="filter-select" style="width:130px"><option>All Categories</option><option>Books - CBSE</option><option>Books - ICSE</option><option>Stationery</option><option>Craft Items</option><option>Art Supplies</option></select>
+
+            <select class="filter-select" style="width:120px"><option>All Publishers</option><option>S Chand</option><option>Navneet</option><option>Oxford</option><option>NCERT</option></select>
+
+            <select class="filter-select" style="width:110px"><option>All Boards</option><option>CBSE</option><option>ICSE</option><option>UP Board</option><option>State Board</option></select>
+
+            <select class="filter-select" style="width:100px"><option>All Brands</option><option>Camlin</option><option>Classmate</option><option>Faber-Castell</option></select>
+
+            <select class="filter-select" style="width:110px"><option>Stock Status</option><option>In Stock</option><option>Low Stock</option><option>Out of Stock</option></select>
+
+            <button class="btn btn-secondary btn-sm" style="margin-left:auto">
+
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="width:12px;height:12px"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+
+              Columns
+
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="card">
+
+        <div class="table-wrap">
+
+          <table>
+
+            <thead><tr><th><input type="checkbox"></th><th>Product</th><th>Code</th><th>Category</th><th>Publisher/Brand</th><th>Board</th><th>MRP</th><th>Sell Price</th><th>Stock</th><th>Status</th><th>Actions</th></tr></thead>
+
+            <tbody id="product-table-body"></tbody>
+
+          </table>
+
+        </div>
+
+        <div class="card-footer">
+
+          <div class="flex-between">
+
+            <span class="text-sm text-muted">Showing 1–20 of 4,218 products</span>
+
+            <div class="flex gap-6">
+
+              <button class="btn btn-secondary btn-sm">← Prev</button>
+
+              <button class="btn btn-primary btn-sm">Next →</button>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+
+    <!-- ==================== ADD PRODUCT ==================== -->
+
+    <div class="page" id="page-add-product">
+
+      <div class="page-header">
+
+        <div><div class="page-title">Add New Product</div><div class="page-subtitle">Fill in product details below</div></div>
+
+        <div class="page-actions">
+
+          <button class="btn btn-secondary" onclick="showPage('product-master')">Cancel</button>
+
+          <button class="btn btn-secondary" onclick="openEcomModal()">
+
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="width:13px;height:13px"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+
+            Ecommerce Credentials
+
+          </button>
+
+          <button class="btn btn-primary">
+
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="width:13px;height:13px"><polyline points="20 6 9 17 4 12"/></svg>
+
+            Save Product
+
+          </button>
+
+        </div>
+
+      </div>
+
+      <div class="grid-2" style="gap:20px;align-items:start">
+
+        <div style="display:flex;flex-direction:column;gap:20px">
+
+          <div class="card">
+
+            <div class="card-header"><span class="card-title">Basic Information</span></div>
+
+            <div class="card-body">
+
+              <div class="form-grid" style="gap:14px">
+
+                <div class="form-group span-2"><label>Product Name *</label><input class="form-control" placeholder="e.g. Mathematics Textbook Class 10 CBSE"></div>
+
+                <div class="form-group"><label>Product Code *</label><input class="form-control" placeholder="e.g. PRD-2025-001"></div>
+
+                <div class="form-group"><label>Barcode</label><input class="form-control" placeholder="Scan or enter barcode"></div>
+
+                <div class="form-group"><label>ISBN</label><input class="form-control" placeholder="e.g. 978-81-219-1526-4"></div>
+
+                <div class="form-group"><label>Edition</label><input class="form-control" placeholder="e.g. 2024-25"></div>
+
+                <div class="form-group"><label>Language</label>
+
+                  <select class="form-control"><option>Hindi</option><option>English</option><option>Bilingual</option><option>Gujarati</option><option>Marathi</option></select>
+
+                </div>
+
+                <div class="form-group"><label>HSN Code</label><input class="form-control" placeholder="e.g. 4901"></div>
+
+                <div class="form-group"><label>GST Rate</label>
+
+                  <select class="form-control"><option>0% — Books</option><option>5%</option><option>12%</option><option>18%</option></select>
+
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <div class="card">
+
+            <div class="card-header"><span class="card-title">Classification</span></div>
+
+            <div class="card-body">
+
+              <div class="form-grid" style="gap:14px">
+
+                <div class="form-group"><label>Category *</label>
+
+                  <select class="form-control"><option>Select Category</option><option>Books - CBSE</option><option>Books - ICSE</option><option>Books - State Board</option><option>Stationery</option><option>Craft Items</option><option>Art Supplies</option><option>Educational Toys</option></select>
+
+                </div>
+
+                <div class="form-group"><label>Subcategory</label>
+
+                  <select class="form-control"><option>Select Subcategory</option><option>Mathematics</option><option>Science</option><option>Social Studies</option><option>English</option><option>Hindi</option></select>
+
+                </div>
+
+                <div class="form-group"><label>Board</label>
+
+                  <select class="form-control"><option>Select Board</option><option>CBSE</option><option>ICSE</option><option>UP Board</option><option>MP Board</option><option>Rajasthan Board</option><option>National Open</option></select>
+
+                </div>
+
+                <div class="form-group"><label>Publisher</label>
+
+                  <select class="form-control"><option>Select Publisher</option><option>S Chand & Company</option><option>Navneet Publications</option><option>Oxford University Press</option><option>NCERT</option><option>R.D. Sharma</option><option>Arihant</option></select>
+
+                </div>
+
+                <div class="form-group"><label>Author</label><input class="form-control" placeholder="Author name"></div>
+
+                <div class="form-group"><label>Brand</label>
+
+                  <select class="form-control"><option>Select Brand</option><option>Camlin</option><option>Classmate</option><option>Faber-Castell</option><option>Apsara</option><option>Reynolds</option></select>
+
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:20px">
+
+          <div class="card">
+
+            <div class="card-header"><span class="card-title">Pricing</span></div>
+
+            <div class="card-body">
+
+              <div class="form-grid" style="gap:14px">
+
+                <div class="form-group"><label>Cost Price (₹) *</label><input class="form-control" type="number" placeholder="0.00"></div>
+
+                <div class="form-group"><label>Selling Price (₹) *</label><input class="form-control" type="number" placeholder="0.00"></div>
+
+                <div class="form-group"><label>MRP (₹) *</label><input class="form-control" type="number" placeholder="0.00"></div>
+
+                <div class="form-group"><label>Wholesale Price (₹)</label><input class="form-control" type="number" placeholder="0.00"></div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <div class="card">
+
+            <div class="card-header"><span class="card-title">Stock & Location</span></div>
+
+            <div class="card-body">
+
+              <div class="form-grid" style="gap:14px">
+
+                <div class="form-group"><label>Opening Stock</label><input class="form-control" type="number" placeholder="0"></div>
+
+                <div class="form-group"><label>Minimum Stock</label><input class="form-control" type="number" placeholder="0"></div>
+
+                <div class="form-group"><label>Maximum Stock</label><input class="form-control" type="number" placeholder="0"></div>
+
+                <div class="form-group"><label>Rack Location</label><input class="form-control" placeholder="e.g. A-3-12"></div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <div class="card">
+
+            <div class="card-header"><span class="card-title">Description</span></div>
+
+            <div class="card-body">
+
+              <textarea class="form-control w-full" rows="5" placeholder="Product description for internal reference..."></textarea>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+
+    <!-- ==================== CURRENT STOCK ==================== -->
+
+    <div class="page" id="page-current-stock">
+
+      <div class="page-header">
+
+        <div><div class="page-title">Current Stock</div><div class="page-subtitle">Real-time inventory snapshot — Updated just now</div></div>
+
+        <div class="page-actions">
+
+          <button class="btn btn-secondary btn-sm">Export Excel</button>
+
+          <button class="btn btn-secondary btn-sm" onclick="showPage('stock-adjustment')">Stock Adjustment</button>
+
+          <button class="btn btn-primary btn-sm" onclick="showPage('purchase-orders')">Reorder Stock</button>
+
+        </div>
+
+      </div>
+
+      <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:16px">
+
+        <div class="kpi-card kpi-blue"><div class="kpi-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M5 8h14M5 8a2 2 0 1 0-4 0v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 1 0-4 0m-4 0V5a4 4 0 0 0-8 0v3"/></svg></div><div class="kpi-value">4,218</div><div class="kpi-label">Total SKUs</div></div>
+
+        <div class="kpi-card kpi-green"><div class="kpi-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div><div class="kpi-value">4,193</div><div class="kpi-label">In Stock</div></div>
+
+        <div class="kpi-card kpi-orange"><div class="kpi-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg></div><div class="kpi-value">18</div><div class="kpi-label">Low Stock</div></div>
+
+        <div class="kpi-card kpi-red"><div class="kpi-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div><div class="kpi-value">7</div><div class="kpi-label">Out of Stock</div></div>
+
+      </div>
+
+      <div class="card mb-16">
+
+        <div class="card-body" style="padding:14px 16px">
+
+          <div class="filters-bar" style="margin:0;flex-wrap:wrap;gap:8px">
+
+            <div class="search-input-wrap"><svg class="si" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input class="filter-input" style="width:200px" placeholder="Name, code, ISBN, barcode..."></div>
+
+            <select class="filter-select" style="width:120px"><option>All Categories</option><option>CBSE Books</option><option>ICSE Books</option><option>Stationery</option><option>Craft Items</option></select>
+
+            <select class="filter-select" style="width:120px"><option>All Publishers</option><option>S Chand</option><option>Navneet</option><option>Oxford</option></select>
+
+            <select class="filter-select" style="width:100px"><option>All Boards</option><option>CBSE</option><option>ICSE</option><option>UP Board</option></select>
+
+            <select class="filter-select" style="width:110px"><option>Stock Status</option><option>In Stock</option><option>Low Stock</option><option>Out of Stock</option></select>
+
+            <input class="filter-input" style="width:110px" placeholder="Rack Location">
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="card">
+
+        <div class="table-wrap">
+
+          <table>
+
+            <thead><tr><th>Product</th><th>Code</th><th>Category</th><th>Rack</th><th>Opening</th><th>In</th><th>Out</th><th>Current</th><th>Min</th><th>Max</th><th>Status</th><th>Value</th></tr></thead>
+
+            <tbody id="stock-table-body"></tbody>
+
+          </table>
+
+        </div>
+
+        <div class="card-footer"><div class="flex-between"><span class="text-sm text-muted">Showing 1–20 of 4,218 items</span><div class="flex gap-6"><button class="btn btn-secondary btn-sm">← Prev</button><button class="btn btn-primary btn-sm">Next →</button></div></div></div>
+
+      </div>
+
+    </div>
+
+
+
+    <!-- ==================== LOW STOCK ==================== -->
+
+    <div class="page" id="page-low-stock">
+
+      <div class="page-header">
+
+        <div><div class="page-title">Low Stock Alert</div><div class="page-subtitle">18 products below minimum stock threshold</div></div>
+
+        <div class="page-actions">
+
+          <button class="btn btn-secondary btn-sm">Export</button>
+
+          <button class="btn btn-primary btn-sm" onclick="showPage('auto-purchase')">Auto Create Purchase Orders</button>
+
+        </div>
+
+      </div>
+
+      <div class="alert alert-danger"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><div><strong>Action required:</strong> 18 products need immediate reordering to avoid stockout. 7 items are already out of stock.</div></div>
+
+      <div class="card">
+
+        <div class="table-wrap">
+
+          <table>
+
+            <thead><tr><th><input type="checkbox"></th><th>Product</th><th>Category</th><th>Current Stock</th><th>Min Stock</th><th>Deficit</th><th>Supplier</th><th>Lead Time</th><th>Action</th></tr></thead>
+
+            <tbody>
+
+              <tr><td><input type="checkbox"></td><td><div class="td-bold">Mathematics CBSE Class 10</div><div class="text-sm text-muted font-mono">PRD-1042</div></td><td><span class="badge badge-blue">CBSE Books</span></td><td><span style="color:var(--danger);font-weight:600">3</span></td><td>20</td><td><span class="badge badge-danger">-17</span></td><td>S Chand & Co.</td><td>3 days</td><td><button class="btn btn-primary btn-sm" onclick="showPage('auto-purchase')">Order Now</button></td></tr>
+
+              <tr><td><input type="checkbox"></td><td><div class="td-bold">Camlin Geometry Box Set</div><div class="text-sm text-muted font-mono">PRD-2156</div></td><td><span class="badge badge-gray">Stationery</span></td><td><span style="color:var(--warning);font-weight:600">8</span></td><td>25</td><td><span class="badge badge-warning">-17</span></td><td>Camlin Ltd.</td><td>2 days</td><td><button class="btn btn-primary btn-sm" onclick="showPage('auto-purchase')">Order Now</button></td></tr>
+
+              <tr><td><input type="checkbox"></td><td><div class="td-bold">A4 Drawing Sheets (100 pack)</div><div class="text-sm text-muted font-mono">PRD-3301</div></td><td><span class="badge badge-purple">Craft Items</span></td><td><span style="color:var(--warning);font-weight:600">12</span></td><td>30</td><td><span class="badge badge-warning">-18</span></td><td>Navneet Pub.</td><td>1 day</td><td><button class="btn btn-primary btn-sm" onclick="showPage('auto-purchase')">Order Now</button></td></tr>
+
+              <tr><td><input type="checkbox"></td><td><div class="td-bold">Science ICSE Class 8</div><div class="text-sm text-muted font-mono">PRD-1188</div></td><td><span class="badge badge-info">ICSE Books</span></td><td><span style="color:var(--danger);font-weight:600">2</span></td><td>15</td><td><span class="badge badge-danger">-13</span></td><td>Orient Longman</td><td>4 days</td><td><button class="btn btn-primary btn-sm" onclick="showPage('auto-purchase')">Order Now</button></td></tr>
+
+              <tr><td><input type="checkbox"></td><td><div class="td-bold">Faber-Castell Color Pencils 24</div><div class="text-sm text-muted font-mono">PRD-2540</div></td><td><span class="badge badge-purple">Art Supplies</span></td><td><span style="color:var(--warning);font-weight:600">6</span></td><td>20</td><td><span class="badge badge-warning">-14</span></td><td>Faber-Castell</td><td>5 days</td><td><button class="btn btn-primary btn-sm" onclick="showPage('auto-purchase')">Order Now</button></td></tr>
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+
+    <!-- ==================== PURCHASE ORDERS ==================== -->
+
+    <div class="page" id="page-purchase-orders">
+
+      <div class="page-header">
+
+        <div><div class="page-title">Purchase Orders</div><div class="page-subtitle">11 pending orders — ₹3,42,800 in transit</div></div>
+
+        <div class="page-actions">
+
+          <button class="btn btn-secondary btn-sm">Export</button>
+
+          <button class="btn btn-secondary btn-sm" onclick="showPage('supplier-comparison')">Compare Suppliers</button>
+
+          <button class="btn btn-primary btn-sm" onclick="showPage('auto-purchase')">
+
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="width:13px;height:13px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+
+            New Purchase Order
+
+          </button>
+
+        </div>
+
+      </div>
+
+      <div class="card mb-16">
+
+        <div class="card-body" style="padding:14px 16px">
+
+          <div class="filters-bar" style="margin:0">
+
+            <div class="search-input-wrap"><svg class="si" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input class="filter-input" style="width:200px" placeholder="PO number, supplier..."></div>
+
+            <select class="filter-select" style="width:120px"><option>All Status</option><option>Draft</option><option>Sent</option><option>Confirmed</option><option>Dispatched</option><option>Received</option></select>
+
+            <select class="filter-select" style="width:130px"><option>All Suppliers</option><option>S Chand & Co.</option><option>Navneet Pub.</option><option>Camlin Ltd.</option></select>
+
+            <input class="filter-input" type="date" style="width:130px">
+
+            <input class="filter-input" type="date" style="width:130px">
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="card">
+
+        <div class="table-wrap">
+
+          <table>
+
+            <thead><tr><th>PO Number</th><th>Supplier</th><th>Items</th><th>Amount</th><th>Order Date</th><th>Expected</th><th>Status</th><th>Actions</th></tr></thead>
+
+            <tbody>
+
+              <tr onclick="openPODetail()"><td class="td-code font-mono font-medium">PO-2025-441</td><td class="td-bold">S Chand & Company</td><td>24 items</td><td class="font-semibold">₹96,500</td><td>10 Jun 2025</td><td>12 Jun 2025</td><td><span class="badge badge-warning">Awaiting Confirm</span></td><td><div class="flex gap-6"><button class="btn btn-secondary btn-sm">View</button><button class="btn btn-ghost btn-sm">Edit</button></div></td></tr>
+
+              <tr onclick="openPODetail()"><td class="td-code font-mono font-medium">PO-2025-440</td><td class="td-bold">Navneet Publications</td><td>18 items</td><td class="font-semibold">₹54,300</td><td>9 Jun 2025</td><td>14 Jun 2025</td><td><span class="badge badge-info">Confirmed</span></td><td><div class="flex gap-6"><button class="btn btn-secondary btn-sm">View</button><button class="btn btn-success btn-sm">Receive</button></div></td></tr>
+
+              <tr onclick="openPODetail()"><td class="td-code font-mono font-medium">PO-2025-439</td><td class="td-bold">Camlin Ltd.</td><td>9 items</td><td class="font-semibold">₹28,900</td><td>8 Jun 2025</td><td>11 Jun 2025</td><td><span class="badge badge-success">Dispatched</span></td><td><div class="flex gap-6"><button class="btn btn-secondary btn-sm">View</button><button class="btn btn-success btn-sm">Mark Received</button></div></td></tr>
+
+              <tr onclick="openPODetail()"><td class="td-code font-mono font-medium">PO-2025-438</td><td class="td-bold">Orient Longman</td><td>12 items</td><td class="font-semibold">₹15,200</td><td>7 Jun 2025</td><td>15 Jun 2025</td><td><span class="badge badge-warning">Awaiting Confirm</span></td><td><div class="flex gap-6"><button class="btn btn-secondary btn-sm">View</button><button class="btn btn-ghost btn-sm">Edit</button></div></td></tr>
+
+              <tr onclick="openPODetail()"><td class="td-code font-mono font-medium">PO-2025-437</td><td class="td-bold">Oxford University Press</td><td>31 items</td><td class="font-semibold">₹38,700</td><td>5 Jun 2025</td><td>8 Jun 2025</td><td><span class="badge badge-danger">Delayed</span></td><td><div class="flex gap-6"><button class="btn btn-secondary btn-sm">View</button><button class="btn btn-warning btn-sm">Follow Up</button></div></td></tr>
+
+              <tr onclick="openPODetail()"><td class="td-code font-mono font-medium">PO-2025-436</td><td class="td-bold">Arihant Publications</td><td>16 items</td><td class="font-semibold">₹42,100</td><td>4 Jun 2025</td><td>10 Jun 2025</td><td><span class="badge badge-success">Received</span></td><td><div class="flex gap-6"><button class="btn btn-secondary btn-sm">View</button><button class="btn btn-ghost btn-sm">Return</button></div></td></tr>
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+        <div class="card-footer"><div class="flex-between"><span class="text-sm text-muted">Showing 1–20 of 67 orders</span><div class="flex gap-6"><button class="btn btn-secondary btn-sm">← Prev</button><button class="btn btn-primary btn-sm">Next →</button></div></div></div>
+
+      </div>
+
+    </div>
+
+
+
+    <!-- ==================== AUTO PURCHASE ORDERS ==================== -->
+
+    <div class="page" id="page-auto-purchase">
+
+      <div class="page-header">
+
+        <div><div class="page-title">Auto Purchase Order System</div><div class="page-subtitle">Intelligent reorder workflow — 18 products need reordering</div></div>
+
+        <div class="page-actions">
+
+          <button class="btn btn-secondary" onclick="showPage('supplier-comparison')">Compare Suppliers First</button>
+
+          <button class="btn btn-primary" onclick="showPage('supplier-comparison')">Generate All POs</button>
+
+        </div>
+
+      </div>
+
+      <div class="alert alert-info" style="margin-bottom:20px"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><div>System detected 18 products below minimum stock. Auto-drafted purchase orders are ready for review. Please select dispatch strategy before sending to suppliers.</div></div>
+
+      <div class="grid-2" style="gap:20px;margin-bottom:24px;align-items:start">
+
+        <div class="card">
+
+          <div class="card-header"><span class="card-title">Dispatch Strategy</span></div>
+
+          <div class="card-body">
+
+            <div style="display:flex;flex-direction:column;gap:12px">
+
+              <label style="display:flex;align-items:flex-start;gap:12px;padding:14px;border:2px solid var(--primary);border-radius:8px;cursor:pointer;background:var(--primary-light)">
+
+                <input type="radio" name="strategy" checked style="margin-top:2px">
+
+                <div><div style="font-weight:600;font-size:13px;color:var(--primary)">Option A: Send to All Suppliers Simultaneously</div><div style="font-size:12px;color:var(--text2);margin-top:3px">All selected suppliers receive the quotation request at the same time. Fastest response possible.</div></div>
+
+              </label>
+
+              <label style="display:flex;align-items:flex-start;gap:12px;padding:14px;border:1px solid var(--border);border-radius:8px;cursor:pointer">
+
+                <input type="radio" name="strategy" style="margin-top:2px">
+
+                <div><div style="font-weight:600;font-size:13px">Option B: Sequential — Supplier by Supplier</div><div style="font-size:12px;color:var(--text2);margin-top:3px">Send to Supplier 1 first. If no response or unavailable, move to Supplier 2, then 3, etc.</div></div>
+
+              </label>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <div class="card">
+
+          <div class="card-header"><span class="card-title">Sequential Flow Preview (Option B)</span></div>
+
+          <div class="card-body" style="padding:16px">
+
+            <div>
+
+              <div class="workflow-step">
+
+                <div class="workflow-line"><div class="step-circle step-active">1</div><div class="step-connector"></div></div>
+
+                <div style="padding-top:6px"><div style="font-weight:600;font-size:13px">S Chand & Company</div><div style="font-size:12px;color:var(--text2);margin-top:2px">Primary supplier — Books & Educational</div><div style="margin-top:6px"><span class="badge badge-success">Rating: 4.8★</span> <span class="badge badge-info" style="margin-left:4px">Delivery: 3 days</span></div></div>
+
+              </div>
+
+              <div class="workflow-step">
+
+                <div class="workflow-line"><div class="step-circle step-pending">2</div><div class="step-connector"></div></div>
+
+                <div style="padding-top:6px"><div style="font-weight:600;font-size:13px">Navneet Publications</div><div style="font-size:12px;color:var(--text2);margin-top:2px">If Supplier 1 unavailable or partial</div><div style="margin-top:6px"><span class="badge badge-success">Rating: 4.5★</span> <span class="badge badge-info" style="margin-left:4px">Delivery: 2 days</span></div></div>
+
+              </div>
+
+              <div class="workflow-step">
+
+                <div class="workflow-line"><div class="step-circle step-pending">3</div><div class="step-connector"></div></div>
+
+                <div style="padding-top:6px"><div style="font-weight:600;font-size:13px">Arihant Publications</div><div style="font-size:12px;color:var(--text2);margin-top:2px">If Supplier 1 & 2 unavailable</div><div style="margin-top:6px"><span class="badge badge-warning">Rating: 4.1★</span> <span class="badge badge-info" style="margin-left:4px">Delivery: 4 days</span></div></div>
+
+              </div>
+
+              <div class="workflow-step">
+
+                <div class="workflow-line"><div class="step-circle step-pending">4</div></div>
+
+                <div style="padding-top:6px"><div style="font-weight:600;font-size:13px">Orient Longman</div><div style="font-size:12px;color:var(--text2);margin-top:2px">Final fallback supplier</div><div style="margin-top:6px"><span class="badge badge-warning">Rating: 3.9★</span> <span class="badge badge-info" style="margin-left:4px">Delivery: 5 days</span></div></div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="card">
+
+        <div class="card-header"><span class="card-title">Auto-Generated Draft Purchase Orders</span><span class="badge badge-info">18 items • ₹2,84,600 estimated</span></div>
+
+        <div class="table-wrap">
+
+          <table>
+
+            <thead><tr><th><input type="checkbox" checked></th><th>Product</th><th>Current Stock</th><th>Min Stock</th><th>Order Qty</th><th>Suggested Supplier</th><th>Est. Price</th><th>Priority</th></tr></thead>
+
+            <tbody>
+
+              <tr><td><input type="checkbox" checked></td><td class="td-bold">Math CBSE Class 10</td><td><span style="color:var(--danger)">3</span></td><td>20</td><td><input class="filter-input" value="50" style="width:60px"></td><td>S Chand & Co.</td><td>₹4,500</td><td><span class="badge badge-danger">Critical</span></td></tr>
+
+              <tr><td><input type="checkbox" checked></td><td class="td-bold">Camlin Geometry Box</td><td><span style="color:var(--warning)">8</span></td><td>25</td><td><input class="filter-input" value="100" style="width:60px"></td><td>Camlin Ltd.</td><td>₹12,000</td><td><span class="badge badge-danger">Critical</span></td></tr>
+
+              <tr><td><input type="checkbox" checked></td><td class="td-bold">A4 Drawing Sheets</td><td><span style="color:var(--warning)">12</span></td><td>30</td><td><input class="filter-input" value="200" style="width:60px"></td><td>Navneet Pub.</td><td>₹8,600</td><td><span class="badge badge-warning">High</span></td></tr>
+
+              <tr><td><input type="checkbox" checked></td><td class="td-bold">Science ICSE Class 8</td><td><span style="color:var(--danger)">2</span></td><td>15</td><td><input class="filter-input" value="30" style="width:60px"></td><td>Orient Longman</td><td>₹6,900</td><td><span class="badge badge-danger">Critical</span></td></tr>
+
+              <tr><td><input type="checkbox" checked></td><td class="td-bold">Faber-Castell Color Pencils</td><td><span style="color:var(--warning)">6</span></td><td>20</td><td><input class="filter-input" value="80" style="width:60px"></td><td>Faber-Castell</td><td>₹22,400</td><td><span class="badge badge-warning">High</span></td></tr>
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+        <div class="card-footer"><div class="flex-between"><div><button class="btn btn-secondary">Save as Drafts</button></div><div class="flex gap-8"><button class="btn btn-secondary" onclick="showPage('supplier-comparison')">Review Suppliers</button><button class="btn btn-primary" onclick="showPage('supplier-comparison')">Send to Suppliers →</button></div></div></div>
+
+      </div>
+
+    </div>
+
+
+
+    <!-- ==================== SUPPLIER COMPARISON ==================== -->
+
+    <div class="page" id="page-supplier-comparison">
+
+      <div class="page-header">
+
+        <div><div class="page-title">Supplier Comparison</div><div class="page-subtitle">Compare and select the best supplier for your order</div></div>
+
+        <div class="page-actions">
+
+          <button class="btn btn-secondary btn-sm" onclick="showPage('purchase-orders')">Back to POs</button>
+
+          <button class="btn btn-primary btn-sm">Confirm Selection</button>
+
+        </div>
+
+      </div>
+
+      <div class="card mb-16">
+
+        <div class="card-body">
+
+          <div class="flex-between flex-wrap gap-16">
+
+            <div>
+
+              <div class="form-section-title" style="margin-bottom:8px">Selection Mode</div>
+
+              <div class="flex gap-8" style="flex-wrap:wrap">
+
+                <button class="btn btn-primary btn-sm">Lowest Price</button>
+
+                <button class="btn btn-secondary btn-sm">Fastest Delivery</button>
+
+                <button class="btn btn-secondary btn-sm">Highest Rating</button>
+
+                <button class="btn btn-secondary btn-sm">Manual Select</button>
+
+              </div>
+
+            </div>
+
+            <div class="alert alert-success" style="margin:0;padding:10px 14px">
+
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+
+              <div style="font-size:13px"><strong>Auto-Selected:</strong> S Chand & Co. (Lowest price + Best rating)</div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="comparison-grid">
+
+        <div class="comp-card selected" onclick="this.classList.toggle('selected')">
+
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+
+            <div class="comp-rank" style="background:var(--success-light);color:var(--success)">1st</div>
+
+            <span class="badge badge-success">Best Choice</span>
+
+          </div>
+
+          <div style="font-size:16px;font-weight:700;margin-bottom:4px">S Chand & Co.</div>
+
+          <div style="font-size:12px;color:var(--text2);margin-bottom:14px">New Delhi — Since 1939</div>
+
+          <div style="display:flex;flex-direction:column;gap:8px;font-size:13px">
+
+            <div class="flex-between"><span class="text-muted">Unit Price</span><span class="font-semibold" style="color:var(--success)">₹180/unit</span></div>
+
+            <div class="flex-between"><span class="text-muted">Total (50 units)</span><span class="font-semibold">₹9,000</span></div>
+
+            <div class="flex-between"><span class="text-muted">Availability</span><span class="badge badge-success">In Stock (200)</span></div>
+
+            <div class="flex-between"><span class="text-muted">Delivery</span><span class="font-semibold">3 days</span></div>
+
+            <div class="flex-between"><span class="text-muted">Rating</span><span style="color:#f59e0b;font-weight:600">★ 4.8/5</span></div>
+
+            <div class="flex-between"><span class="text-muted">On-time Delivery</span><span class="font-semibold">96%</span></div>
+
+          </div>
+
+          <div class="progress mt-8" style="margin-top:12px"><div class="progress-bar" style="width:96%;background:var(--success)"></div></div>
+
+          <div style="font-size:11px;color:var(--text3);margin-top:4px">Overall score: 96/100</div>
+
+        </div>
+
+        <div class="comp-card" onclick="this.classList.toggle('selected')">
+
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+
+            <div class="comp-rank" style="background:var(--info-light);color:var(--info)">2nd</div>
+
+          </div>
+
+          <div style="font-size:16px;font-weight:700;margin-bottom:4px">Navneet Publications</div>
+
+          <div style="font-size:12px;color:var(--text2);margin-bottom:14px">Mumbai — Since 1959</div>
+
+          <div style="display:flex;flex-direction:column;gap:8px;font-size:13px">
+
+            <div class="flex-between"><span class="text-muted">Unit Price</span><span class="font-semibold">₹192/unit</span></div>
+
+            <div class="flex-between"><span class="text-muted">Total (50 units)</span><span class="font-semibold">₹9,600</span></div>
+
+            <div class="flex-between"><span class="text-muted">Availability</span><span class="badge badge-success">In Stock (120)</span></div>
+
+            <div class="flex-between"><span class="text-muted">Delivery</span><span class="font-semibold" style="color:var(--success)">2 days</span></div>
+
+            <div class="flex-between"><span class="text-muted">Rating</span><span style="color:#f59e0b;font-weight:600">★ 4.5/5</span></div>
+
+            <div class="flex-between"><span class="text-muted">On-time Delivery</span><span class="font-semibold">91%</span></div>
+
+          </div>
+
+          <div class="progress mt-8" style="margin-top:12px"><div class="progress-bar" style="width:88%;background:var(--info)"></div></div>
+
+          <div style="font-size:11px;color:var(--text3);margin-top:4px">Overall score: 88/100</div>
+
+        </div>
+
+        <div class="comp-card" onclick="this.classList.toggle('selected')">
+
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+
+            <div class="comp-rank" style="background:var(--warning-light);color:var(--warning)">3rd</div>
+
+          </div>
+
+          <div style="font-size:16px;font-weight:700;margin-bottom:4px">Arihant Publications</div>
+
+          <div style="font-size:12px;color:var(--text2);margin-bottom:14px">Meerut — Since 1997</div>
+
+          <div style="display:flex;flex-direction:column;gap:8px;font-size:13px">
+
+            <div class="flex-between"><span class="text-muted">Unit Price</span><span class="font-semibold">₹175/unit</span></div>
+
+            <div class="flex-between"><span class="text-muted">Total (50 units)</span><span class="font-semibold">₹8,750</span></div>
+
+            <div class="flex-between"><span class="text-muted">Availability</span><span class="badge badge-warning">Limited (45)</span></div>
+
+            <div class="flex-between"><span class="text-muted">Delivery</span><span class="font-semibold">4 days</span></div>
+
+            <div class="flex-between"><span class="text-muted">Rating</span><span style="color:#f59e0b;font-weight:600">★ 4.1/5</span></div>
+
+            <div class="flex-between"><span class="text-muted">On-time Delivery</span><span class="font-semibold">83%</span></div>
+
+          </div>
+
+          <div class="progress mt-8" style="margin-top:12px"><div class="progress-bar" style="width:76%;background:var(--warning)"></div></div>
+
+          <div style="font-size:11px;color:var(--text3);margin-top:4px">Overall score: 76/100</div>
+
+        </div>
+
+        <div class="comp-card" onclick="this.classList.toggle('selected')">
+
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+
+            <div class="comp-rank" style="background:var(--danger-light);color:var(--danger)">4th</div>
+
+          </div>
+
+          <div style="font-size:16px;font-weight:700;margin-bottom:4px">Orient Longman</div>
+
+          <div style="font-size:12px;color:var(--text2);margin-bottom:14px">Hyderabad — Since 1948</div>
+
+          <div style="display:flex;flex-direction:column;gap:8px;font-size:13px">
+
+            <div class="flex-between"><span class="text-muted">Unit Price</span><span class="font-semibold">₹205/unit</span></div>
+
+            <div class="flex-between"><span class="text-muted">Total (50 units)</span><span class="font-semibold">₹10,250</span></div>
+
+            <div class="flex-between"><span class="text-muted">Availability</span><span class="badge badge-danger">Low Stock (28)</span></div>
+
+            <div class="flex-between"><span class="text-muted">Delivery</span><span class="font-semibold">5 days</span></div>
+
+            <div class="flex-between"><span class="text-muted">Rating</span><span style="color:#f59e0b;font-weight:600">★ 3.9/5</span></div>
+
+            <div class="flex-between"><span class="text-muted">On-time Delivery</span><span class="font-semibold">78%</span></div>
+
+          </div>
+
+          <div class="progress mt-8" style="margin-top:12px"><div class="progress-bar" style="width:68%;background:var(--danger)"></div></div>
+
+          <div style="font-size:11px;color:var(--text3);margin-top:4px">Overall score: 68/100</div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+
+    <!-- ==================== SALES INVOICE ==================== -->
+
+    <div class="page" id="page-sales-invoice">
+
+      <div class="page-header">
+
+        <div><div class="page-title">New Sales Invoice</div><div class="page-subtitle">Invoice #INV-2025-1848 — Draft</div></div>
+
+        <div class="page-actions">
+
+          <button class="btn btn-secondary" onclick="showPage('sales-orders')">Save as Order</button>
+
+          <button class="btn btn-secondary" onclick="openInvoicePreview()">
+
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="width:13px;height:13px"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+
+            Preview
+
+          </button>
+
+          <button class="btn btn-primary">
+
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="width:13px;height:13px"><polyline points="20 6 9 17 4 12"/></svg>
+
+            Save & Print
+
+          </button>
+
+        </div>
+
+      </div>
+
+      <div class="grid-2" style="gap:20px;align-items:start">
+
+        <div style="display:flex;flex-direction:column;gap:16px">
+
+          <div class="card">
+
+            <div class="card-header"><span class="card-title">Customer Details</span></div>
+
+            <div class="card-body">
+
+              <div class="form-grid" style="gap:12px">
+
+                <div class="form-group span-2"><label>Customer Name / Search</label><input class="form-control" placeholder="Search customer or type name..." value="DPS Noida — Branch 2"></div>
+
+                <div class="form-group"><label>Mobile</label><input class="form-control" value="9876543210"></div>
+
+                <div class="form-group"><label>Invoice Date</label><input class="form-control" type="date" value="2025-06-11"></div>
+
+                <div class="form-group"><label>Payment Mode</label><select class="form-control"><option>Cash</option><option selected>UPI</option><option>Credit</option><option>Cheque</option></select></div>
+
+                <div class="form-group"><label>Due Date</label><input class="form-control" type="date" value="2025-06-11"></div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <div class="card">
+
+            <div class="card-header">
+
+              <span class="card-title">Add Products</span>
+
+              <div class="flex gap-6">
+
+                <input class="filter-input" style="width:180px" placeholder="Search by name or code..." id="invoice-search">
+
+                <input class="filter-input" style="width:140px" placeholder="📷 Scan barcode...">
+
+              </div>
+
+            </div>
+
+            <div class="table-wrap">
+
+              <table id="invoice-table">
+
+                <thead><tr><th>#</th><th>Product</th><th>HSN</th><th>Qty</th><th>Rate</th><th>Disc%</th><th>GST%</th><th>Amount</th><th></th></tr></thead>
+
+                <tbody id="invoice-items">
+
+                  <tr><td>1</td><td><div class="td-bold">Math CBSE Class 10</div><div class="text-sm text-muted font-mono">PRD-1042</div></td><td class="font-mono">4901</td><td><input class="filter-input" value="5" style="width:50px" oninput="calcInvoice()"></td><td><input class="filter-input" value="195" style="width:70px" oninput="calcInvoice()"></td><td><input class="filter-input" value="0" style="width:50px" oninput="calcInvoice()"></td><td>0%</td><td class="font-semibold" id="amt-1">₹975</td><td><button class="btn btn-ghost btn-sm btn-icon" style="color:var(--danger)">✕</button></td></tr>
+
+                  <tr><td>2</td><td><div class="td-bold">Camlin Geometry Box</div><div class="text-sm text-muted font-mono">PRD-2156</div></td><td class="font-mono">9608</td><td><input class="filter-input" value="10" style="width:50px" oninput="calcInvoice()"></td><td><input class="filter-input" value="120" style="width:70px" oninput="calcInvoice()"></td><td><input class="filter-input" value="5" style="width:50px" oninput="calcInvoice()"></td><td>12%</td><td class="font-semibold" id="amt-2">₹1,146</td><td><button class="btn btn-ghost btn-sm btn-icon" style="color:var(--danger)">✕</button></td></tr>
+
+                  <tr><td>3</td><td><div class="td-bold">A4 Drawing Sheets (100pk)</div><div class="text-sm text-muted font-mono">PRD-3301</div></td><td class="font-mono">4802</td><td><input class="filter-input" value="3" style="width:50px" oninput="calcInvoice()"></td><td><input class="filter-input" value="280" style="width:70px" oninput="calcInvoice()"></td><td><input class="filter-input" value="0" style="width:50px" oninput="calcInvoice()"></td><td>12%</td><td class="font-semibold" id="amt-3">₹942</td><td><button class="btn btn-ghost btn-sm btn-icon" style="color:var(--danger)">✕</button></td></tr>
+
+                </tbody>
+
+              </table>
+
+            </div>
+
+            <div class="card-footer"><button class="btn btn-ghost btn-sm" style="color:var(--primary)"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="width:12px;height:12px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Add Product Row</button></div>
+
+          </div>
+
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:16px">
+
+          <div class="card">
+
+            <div class="card-header"><span class="card-title">Invoice Summary</span></div>
+
+            <div class="card-body">
+
+              <div style="display:flex;flex-direction:column;gap:10px">
+
+                <div class="flex-between" style="font-size:13px"><span class="text-muted">Subtotal</span><span class="font-medium">₹3,063</span></div>
+
+                <div class="flex-between" style="font-size:13px"><span class="text-muted">Discount</span><span style="color:var(--success)">–₹57</span></div>
+
+                <div class="flex-between" style="font-size:13px"><span class="text-muted">Taxable Amount</span><span class="font-medium">₹3,006</span></div>
+
+                <div class="flex-between" style="font-size:13px"><span class="text-muted">CGST</span><span class="font-medium">₹72</span></div>
+
+                <div class="flex-between" style="font-size:13px"><span class="text-muted">SGST</span><span class="font-medium">₹72</span></div>
+
+                <div class="divider" style="margin:8px 0"></div>
+
+                <div class="flex-between"><span style="font-size:15px;font-weight:700">Grand Total</span><span style="font-size:20px;font-weight:700;color:var(--primary)">₹3,150</span></div>
+
+                <div style="font-size:11px;color:var(--text3);text-align:right">Three Thousand One Hundred Fifty Rupees Only</div>
+
+              </div>
+
+              <div class="divider"></div>
+
+              <div class="form-group mb-8"><label>Additional Discount (₹)</label><input class="form-control" placeholder="0"></div>
+
+              <div class="form-group mb-8"><label>Notes</label><textarea class="form-control" rows="2" placeholder="Additional notes or terms..."></textarea></div>
+
+            </div>
+
+          </div>
+
+          <div class="card">
+
+            <div class="card-header"><span class="card-title">Actions</span></div>
+
+            <div class="card-body" style="display:flex;flex-direction:column;gap:8px">
+
+              <button class="btn btn-primary w-full" onclick="openInvoicePreview()">
+
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="width:14px;height:14px"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+
+                Print Invoice
+
+              </button>
+
+              <button class="btn btn-secondary w-full">
+
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="width:14px;height:14px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+
+                Download PDF
+
+              </button>
+
+              <button class="btn btn-secondary w-full">
+
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="width:14px;height:14px"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+
+                Email to Customer
+
+              </button>
+
+              <button class="btn btn-success w-full">
+
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="width:14px;height:14px"><polyline points="20 6 9 17 4 12"/></svg>
+
+                Save & Finalize
+
+              </button>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+
+    <!-- ==================== POS BILLING ==================== -->
+
+    <div class="page" id="page-pos-billing">
+
+      <div class="page-header">
+
+        <div><div class="page-title">POS Billing</div><div class="page-subtitle">Counter Sale — Session: 11 Jun 2025, 3:45 PM</div></div>
+
+        <div class="page-actions">
+
+          <button class="btn btn-secondary btn-sm">Open Drawer</button>
+
+          <button class="btn btn-secondary btn-sm" onclick="showPage('sales-invoice')">Full Invoice Mode</button>
+
+        </div>
+
+      </div>
+
+      <div class="pos-layout">
+
+        <div class="pos-left">
+
+          <div style="display:flex;gap:8px">
+
+            <div class="search-input-wrap" style="flex:1"><svg class="si" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input class="filter-input w-full" placeholder="Search product by name, code, or ISBN..." style="height:40px;font-size:14px"></div>
+
+            <input class="filter-input" placeholder="📷 Scan barcode" style="width:200px;height:40px;font-size:14px">
+
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;overflow-y:auto;flex:1">
+
+            <div class="card" style="padding:12px;cursor:pointer;text-align:center" onclick="addToPOS('Math CBSE Cl.10','₹195')">
+
+              <div style="font-size:11px;color:var(--text3);font-family:var(--font-mono)">PRD-1042</div>
+
+              <div style="font-weight:600;font-size:13px;margin:4px 0;line-height:1.3">Math CBSE Cl.10</div>
+
+              <div style="font-size:16px;font-weight:700;color:var(--primary)">₹195</div>
+
+              <div style="font-size:11px;color:var(--text2);margin-top:4px">Stock: 42</div>
+
+            </div>
+
+            <div class="card" style="padding:12px;cursor:pointer;text-align:center" onclick="addToPOS('Geometry Box Set','₹120')">
+
+              <div style="font-size:11px;color:var(--text3);font-family:var(--font-mono)">PRD-2156</div>
+
+              <div style="font-weight:600;font-size:13px;margin:4px 0;line-height:1.3">Geometry Box Set</div>
+
+              <div style="font-size:16px;font-weight:700;color:var(--primary)">₹120</div>
+
+              <div style="font-size:11px;color:var(--text2);margin-top:4px">Stock: 8</div>
+
+            </div>
+
+            <div class="card" style="padding:12px;cursor:pointer;text-align:center" onclick="addToPOS('A4 Drawing Sheets','₹280')">
+
+              <div style="font-size:11px;color:var(--text3);font-family:var(--font-mono)">PRD-3301</div>
+
+              <div style="font-weight:600;font-size:13px;margin:4px 0;line-height:1.3">A4 Drawing Sheets</div>
+
+              <div style="font-size:16px;font-weight:700;color:var(--primary)">₹280</div>
+
+              <div style="font-size:11px;color:var(--text2);margin-top:4px">Stock: 12</div>
+
+            </div>
+
+            <div class="card" style="padding:12px;cursor:pointer;text-align:center" onclick="addToPOS('Faber Pencils 24','₹280')">
+
+              <div style="font-size:11px;color:var(--text3);font-family:var(--font-mono)">PRD-2540</div>
+
+              <div style="font-weight:600;font-size:13px;margin:4px 0;line-height:1.3">Faber Pencils 24</div>
+
+              <div style="font-size:16px;font-weight:700;color:var(--primary)">₹280</div>
+
+              <div style="font-size:11px;color:var(--text2);margin-top:4px">Stock: 6</div>
+
+            </div>
+
+            <div class="card" style="padding:12px;cursor:pointer;text-align:center" onclick="addToPOS('Science ICSE Cl.8','₹240')">
+
+              <div style="font-size:11px;color:var(--text3);font-family:var(--font-mono)">PRD-1188</div>
+
+              <div style="font-weight:600;font-size:13px;margin:4px 0;line-height:1.3">Science ICSE Cl.8</div>
+
+              <div style="font-size:16px;font-weight:700;color:var(--primary)">₹240</div>
+
+              <div style="font-size:11px;color:var(--text2);margin-top:4px">Stock: 2</div>
+
+            </div>
+
+            <div class="card" style="padding:12px;cursor:pointer;text-align:center" onclick="addToPOS('Notebook A4 200pg','₹80')">
+
+              <div style="font-size:11px;color:var(--text3);font-family:var(--font-mono)">PRD-3420</div>
+
+              <div style="font-weight:600;font-size:13px;margin:4px 0;line-height:1.3">Notebook A4 200pg</div>
+
+              <div style="font-size:16px;font-weight:700;color:var(--primary)">₹80</div>
+
+              <div style="font-size:11px;color:var(--text2);margin-top:4px">Stock: 145</div>
+
+            </div>
+
+            <div class="card" style="padding:12px;cursor:pointer;text-align:center" onclick="addToPOS('Apsara Pencil HB','₹10')">
+
+              <div style="font-size:11px;color:var(--text3);font-family:var(--font-mono)">PRD-4001</div>
+
+              <div style="font-weight:600;font-size:13px;margin:4px 0;line-height:1.3">Apsara Pencil HB</div>
+
+              <div style="font-size:16px;font-weight:700;color:var(--primary)">₹10</div>
+
+              <div style="font-size:11px;color:var(--text2);margin-top:4px">Stock: 324</div>
+
+            </div>
+
+            <div class="card" style="padding:12px;cursor:pointer;text-align:center" onclick="addToPOS('Correction Fluid','₹35')">
+
+              <div style="font-size:11px;color:var(--text3);font-family:var(--font-mono)">PRD-4122</div>
+
+              <div style="font-weight:600;font-size:13px;margin:4px 0;line-height:1.3">Correction Fluid</div>
+
+              <div style="font-size:16px;font-weight:700;color:var(--primary)">₹35</div>
+
+              <div style="font-size:11px;color:var(--text2);margin-top:4px">Stock: 78</div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <div class="pos-right">
+
+          <div style="padding:14px 16px;border-bottom:1px solid var(--border)">
+
+            <div class="flex-between">
+
+              <div style="font-weight:600;font-size:14px">Current Bill</div>
+
+              <div style="font-size:12px;color:var(--text2)">INV-2025-1848</div>
+
+            </div>
+
+            <input class="form-control mt-8" placeholder="Customer name (optional)" style="font-size:13px">
+
+          </div>
+
+          <div id="pos-items" style="flex:1;overflow-y:auto;padding:8px 0">
+
+            <div style="padding:40px 16px;text-align:center;color:var(--text3);font-size:13px">Add products from the left panel</div>
+
+          </div>
+
+          <div style="padding:14px 16px;border-top:1px solid var(--border);background:var(--surface2);border-radius:0 0 var(--radius-lg) var(--radius-lg)">
+
+            <div style="display:flex;flex-direction:column;gap:7px;font-size:13px;margin-bottom:12px">
+
+              <div class="flex-between"><span class="text-muted">Items</span><span id="pos-count">0</span></div>
+
+              <div class="flex-between"><span class="text-muted">Subtotal</span><span id="pos-subtotal">₹0</span></div>
+
+              <div class="flex-between"><span class="text-muted">GST</span><span id="pos-tax">₹0</span></div>
+
+              <div class="divider" style="margin:4px 0"></div>
+
+              <div class="flex-between"><span style="font-weight:700;font-size:15px">Total</span><span style="font-weight:700;font-size:20px;color:var(--primary)" id="pos-total">₹0</span></div>
+
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:6px">
+
+              <div class="flex gap-6">
+
+                <select class="form-control" style="flex:1"><option>Cash</option><option>UPI</option><option>Card</option></select>
+
+                <input class="form-control" placeholder="Discount %" style="width:80px">
+
+              </div>
+
+              <button class="btn btn-primary w-full" style="height:42px;font-size:14px">Collect Payment</button>
+
+              <div class="flex gap-6">
+
+                <button class="btn btn-secondary w-full btn-sm">Print</button>
+
+                <button class="btn btn-secondary w-full btn-sm">Clear</button>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+
+    <!-- ==================== ANALYTICS & AI ==================== -->
+
+    <div class="page" id="page-analytics">
+
+      <div class="page-header">
+
+        <div><div class="page-title">Analytics & AI Insights</div><div class="page-subtitle">Intelligent business intelligence for your store</div></div>
+
+        <div class="page-actions">
+
+          <button class="btn btn-secondary btn-sm">Export Report</button>
+
+          <div style="display:flex;align-items:center;gap:6px;padding:5px 10px;background:var(--purple-light);border-radius:6px;font-size:12px;font-weight:500;color:var(--purple)">
+
+            <div style="width:7px;height:7px;background:var(--purple);border-radius:50%;animation:pulse 1.5s infinite"></div>
+
+            AI Engine Active
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="ai-card mb-24" style="position:relative">
+
+        <div class="ai-badge">
+
+          <div class="ai-pulse"></div>
+
+          AI Insight — Live
+
+        </div>
+
+        <div style="font-size:20px;font-weight:700;margin-bottom:8px;position:relative">Summer Season Demand Forecast Active</div>
+
+        <div style="font-size:14px;opacity:0.85;max-width:600px;position:relative">AI analysis indicates craft and drawing supplies demand will rise 40–60% over the next 3–4 weeks. School reopening in July expected to drive Class 6–10 textbook orders by an estimated 85%.</div>
+
+        <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;position:relative">
+
+          <button class="btn btn-sm" style="background:rgba(255,255,255,0.15);color:white;border:1px solid rgba(255,255,255,0.3)">View Forecast Details</button>
+
+          <button class="btn btn-sm" onclick="showPage('auto-purchase')" style="background:rgba(255,255,255,0.15);color:white;border:1px solid rgba(255,255,255,0.3)">Create Reorder Plan</button>
+
+        </div>
+
+      </div>
+
+      <div class="grid-3" style="margin-bottom:24px">
+
+        <div class="card" style="border-left:3px solid var(--warning)">
+
+          <div class="card-body">
+
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span style="font-size:18px">☀️</span><span class="badge badge-warning">Summer Alert</span></div>
+
+            <div style="font-weight:600;font-size:14px;margin-bottom:6px">Craft Items Demand Rising</div>
+
+            <div style="font-size:13px;color:var(--text2);line-height:1.6">Craft products usually sell 45% more during summer vacation (June–July). Current stock may deplete in 12 days.</div>
+
+            <div style="margin-top:10px;display:flex;gap:6px">
+
+              <span class="chip">Craft Items</span>
+
+              <span class="chip">Drawing Materials</span>
+
+            </div>
+
+            <div style="margin-top:10px;padding:8px;background:var(--warning-light);border-radius:6px;font-size:12px;color:#78350f"><strong>Suggestion:</strong> Order 3× normal quantity of craft supplies this week.</div>
+
+          </div>
+
+        </div>
+
+        <div class="card" style="border-left:3px solid var(--primary)">
+
+          <div class="card-body">
+
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span style="font-size:18px">📚</span><span class="badge badge-blue">School Reopening</span></div>
+
+            <div style="font-weight:600;font-size:14px;margin-bottom:6px">Class 10 Books Surge Expected</div>
+
+            <div style="font-size:13px;color:var(--text2);line-height:1.6">Class 10 textbook demand expected to rise 85% from 15 July. Last year same period showed 400+ units sold in 2 weeks.</div>
+
+            <div style="margin-top:10px;display:flex;gap:6px">
+
+              <span class="chip">CBSE Class 10</span>
+
+              <span class="chip">ICSE Class 10</span>
+
+            </div>
+
+            <div style="margin-top:10px;padding:8px;background:var(--primary-light);border-radius:6px;font-size:12px;color:var(--primary-dark)"><strong>Suggestion:</strong> Stock minimum 200 units of Class 10 books by 10 July.</div>
+
+          </div>
+
+        </div>
+
+        <div class="card" style="border-left:3px solid var(--success)">
+
+          <div class="card-body">
+
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span style="font-size:18px">🎨</span><span class="badge badge-success">Trending Up</span></div>
+
+            <div style="font-weight:600;font-size:14px;margin-bottom:6px">Drawing Materials Growing</div>
+
+            <div style="font-size:13px;color:var(--text2);line-height:1.6">Faber-Castell and Camlin drawing materials showing 28% growth trend over last 3 months. Strong upward momentum.</div>
+
+            <div style="margin-top:10px;display:flex;gap:6px">
+
+              <span class="chip">Faber-Castell</span>
+
+              <span class="chip">Camlin</span>
+
+            </div>
+
+            <div style="margin-top:10px;padding:8px;background:var(--success-light);border-radius:6px;font-size:12px;color:#14532d"><strong>Suggestion:</strong> Expand Faber-Castell range — consider 3 new SKUs.</div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="grid-2" style="gap:20px;margin-bottom:24px">
+
+        <div class="card">
+
+          <div class="card-header"><span class="card-title">Fast Moving Products — This Month</span></div>
+
+          <div class="table-wrap">
+
+            <table>
+
+              <thead><tr><th>#</th><th>Product</th><th>Units Sold</th><th>Revenue</th><th>Trend</th></tr></thead>
+
+              <tbody>
+
+                <tr><td style="font-weight:700;color:var(--primary)">1</td><td class="td-bold">Math CBSE Class 10</td><td>184</td><td>₹35,880</td><td><span class="badge badge-success">↑ 42%</span></td></tr>
+
+                <tr><td style="font-weight:700;color:var(--primary)">2</td><td class="td-bold">Apsara Pencil HB (Box)</td><td>142</td><td>₹14,200</td><td><span class="badge badge-success">↑ 28%</span></td></tr>
+
+                <tr><td style="font-weight:700;color:var(--primary)">3</td><td class="td-bold">A4 Drawing Sheets</td><td>128</td><td>₹35,840</td><td><span class="badge badge-success">↑ 61%</span></td></tr>
+
+                <tr><td style="font-weight:700;color:var(--primary)">4</td><td class="td-bold">Camlin Geometry Box</td><td>116</td><td>₹13,920</td><td><span class="badge badge-success">↑ 15%</span></td></tr>
+
+                <tr><td style="font-weight:700;color:var(--primary)">5</td><td class="td-bold">Science CBSE Class 8</td><td>98</td><td>₹19,600</td><td><span class="badge badge-success">↑ 8%</span></td></tr>
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+        </div>
+
+        <div class="card">
+
+          <div class="card-header"><span class="card-title">Dead Inventory — Action Required</span></div>
+
+          <div class="table-wrap">
+
+            <table>
+
+              <thead><tr><th>Product</th><th>Last Sold</th><th>Stock</th><th>Value</th><th>Action</th></tr></thead>
+
+              <tbody>
+
+                <tr><td class="td-bold">Old Syllabus Math 2019</td><td>142 days ago</td><td>34</td><td>₹6,120</td><td><span class="badge badge-danger">Discontinue</span></td></tr>
+
+                <tr><td class="td-bold">Drawing Book B4 (old)</td><td>98 days ago</td><td>22</td><td>₹2,640</td><td><span class="badge badge-warning">Markdown</span></td></tr>
+
+                <tr><td class="td-bold">State Board Science 7</td><td>87 days ago</td><td>18</td><td>₹3,240</td><td><span class="badge badge-warning">Review</span></td></tr>
+
+                <tr><td class="td-bold">Craft Kit Basic Set</td><td>65 days ago</td><td>41</td><td>₹8,200</td><td><span class="badge badge-info">Bundle Deal</span></td></tr>
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="card">
+
+        <div class="card-header"><span class="card-title">Seasonal Demand Forecast — Next 4 Months</span></div>
+
+        <div class="card-body"><canvas id="forecastChart" height="120"></canvas></div>
+
+      </div>
+
+    </div>
+
+
+
+    <!-- ==================== REPORT CENTER ==================== -->
+
+    <div class="page" id="page-reports">
+
+      <div class="page-header">
+
+        <div><div class="page-title">Report Center</div><div class="page-subtitle">Comprehensive reporting suite for your business</div></div>
+
+        <div class="page-actions">
+
+          <button class="btn btn-primary btn-sm">Schedule Reports</button>
+
+        </div>
+
+      </div>
+
+      <div class="alert alert-info mb-16"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><div><strong>80+ Reports Coming Soon</strong> — Full reporting module is under development. Report categories are defined below. Each category will contain detailed drill-down reports.</div></div>
+
+      <div class="grid-3" style="gap:16px">
+
+        <div class="card" style="cursor:pointer;transition:var(--transition)" onmouseover="this.style.boxShadow='var(--shadow-md)'" onmouseout="this.style.boxShadow=''">
+
+          <div class="card-body" style="text-align:center;padding:28px 20px">
+
+            <div style="width:52px;height:52px;border-radius:12px;background:var(--primary-light);display:flex;align-items:center;justify-content:center;margin:0 auto 14px">
+
+              <svg fill="none" stroke="#1e40af" viewBox="0 0 24 24" stroke-width="1.75" style="width:26px;height:26px"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+
+            </div>
+
+            <div style="font-weight:700;font-size:15px;margin-bottom:4px">Product Reports</div>
+
+            <div style="font-size:12px;color:var(--text2);margin-bottom:12px">Product master, pricing, categories, publisher analysis</div>
+
+            <span class="badge badge-gray">12 Reports</span>
+
+          </div>
+
+        </div>
+
+        <div class="card" style="cursor:pointer;transition:var(--transition)" onmouseover="this.style.boxShadow='var(--shadow-md)'" onmouseout="this.style.boxShadow=''">
+
+          <div class="card-body" style="text-align:center;padding:28px 20px">
+
+            <div style="width:52px;height:52px;border-radius:12px;background:var(--success-light);display:flex;align-items:center;justify-content:center;margin:0 auto 14px">
+
+              <svg fill="none" stroke="#16a34a" viewBox="0 0 24 24" stroke-width="1.75" style="width:26px;height:26px"><path d="M5 8h14M5 8a2 2 0 1 0-4 0v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 1 0-4 0m-4 0V5a4 4 0 0 0-8 0v3"/></svg>
+
+            </div>
+
+            <div style="font-weight:700;font-size:15px;margin-bottom:4px">Inventory Reports</div>
+
+            <div style="font-size:12px;color:var(--text2);margin-bottom:12px">Stock levels, movement, aging, valuation</div>
+
+            <span class="badge badge-gray">16 Reports</span>
+
+          </div>
+
+        </div>
+
+        <div class="card" style="cursor:pointer;transition:var(--transition)" onmouseover="this.style.boxShadow='var(--shadow-md)'" onmouseout="this.style.boxShadow=''">
+
+          <div class="card-body" style="text-align:center;padding:28px 20px">
+
+            <div style="width:52px;height:52px;border-radius:12px;background:var(--warning-light);display:flex;align-items:center;justify-content:center;margin:0 auto 14px">
+
+              <svg fill="none" stroke="#d97706" viewBox="0 0 24 24" stroke-width="1.75" style="width:26px;height:26px"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+
+            </div>
+
+            <div style="font-weight:700;font-size:15px;margin-bottom:4px">Purchase Reports</div>
+
+            <div style="font-size:12px;color:var(--text2);margin-bottom:12px">PO history, supplier analysis, cost trends</div>
+
+            <span class="badge badge-gray">10 Reports</span>
+
+          </div>
+
+        </div>
+
+        <div class="card" style="cursor:pointer;transition:var(--transition)" onmouseover="this.style.boxShadow='var(--shadow-md)'" onmouseout="this.style.boxShadow=''">
+
+          <div class="card-body" style="text-align:center;padding:28px 20px">
+
+            <div style="width:52px;height:52px;border-radius:12px;background:var(--info-light);display:flex;align-items:center;justify-content:center;margin:0 auto 14px">
+
+              <svg fill="none" stroke="#0891b2" viewBox="0 0 24 24" stroke-width="1.75" style="width:26px;height:26px"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg>
+
+            </div>
+
+            <div style="font-weight:700;font-size:15px;margin-bottom:4px">Sales Reports</div>
+
+            <div style="font-size:12px;color:var(--text2);margin-bottom:12px">Revenue, invoices, daily/monthly sales</div>
+
+            <span class="badge badge-gray">18 Reports</span>
+
+          </div>
+
+        </div>
+
+        <div class="card" style="cursor:pointer;transition:var(--transition)" onmouseover="this.style.boxShadow='var(--shadow-md)'" onmouseout="this.style.boxShadow=''">
+
+          <div class="card-body" style="text-align:center;padding:28px 20px">
+
+            <div style="width:52px;height:52px;border-radius:12px;background:var(--purple-light);display:flex;align-items:center;justify-content:center;margin:0 auto 14px">
+
+              <svg fill="none" stroke="#7c3aed" viewBox="0 0 24 24" stroke-width="1.75" style="width:26px;height:26px"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+
+            </div>
+
+            <div style="font-weight:700;font-size:15px;margin-bottom:4px">Supplier Reports</div>
+
+            <div style="font-size:12px;color:var(--text2);margin-bottom:12px">Performance, ledger, payment history</div>
+
+            <span class="badge badge-gray">8 Reports</span>
+
+          </div>
+
+        </div>
+
+        <div class="card" style="cursor:pointer;transition:var(--transition)" onmouseover="this.style.boxShadow='var(--shadow-md)'" onmouseout="this.style.boxShadow=''">
+
+          <div class="card-body" style="text-align:center;padding:28px 20px">
+
+            <div style="width:52px;height:52px;border-radius:12px;background:var(--danger-light);display:flex;align-items:center;justify-content:center;margin:0 auto 14px">
+
+              <svg fill="none" stroke="#dc2626" viewBox="0 0 24 24" stroke-width="1.75" style="width:26px;height:26px"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+
+            </div>
+
+            <div style="font-weight:700;font-size:15px;margin-bottom:4px">GST Reports</div>
+
+            <div style="font-size:12px;color:var(--text2);margin-bottom:12px">GSTR-1, GSTR-3B, HSN summary, ITC</div>
+
+            <span class="badge badge-gray">9 Reports</span>
+
+          </div>
+
+        </div>
+
+        <div class="card" style="cursor:pointer;transition:var(--transition)" onmouseover="this.style.boxShadow='var(--shadow-md)'" onmouseout="this.style.boxShadow=''">
+
+          <div class="card-body" style="text-align:center;padding:28px 20px">
+
+            <div style="width:52px;height:52px;border-radius:12px;background:#fef3c7;display:flex;align-items:center;justify-content:center;margin:0 auto 14px">
+
+              <svg fill="none" stroke="#d97706" viewBox="0 0 24 24" stroke-width="1.75" style="width:26px;height:26px"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+
+            </div>
+
+            <div style="font-weight:700;font-size:15px;margin-bottom:4px">Financial Reports</div>
+
+            <div style="font-size:12px;color:var(--text2);margin-bottom:12px">P&L, balance sheet, cash flow</div>
+
+            <span class="badge badge-gray">7 Reports</span>
+
+          </div>
+
+        </div>
+
+        <div class="card" style="cursor:pointer;transition:var(--transition)" onmouseover="this.style.boxShadow='var(--shadow-md)'" onmouseout="this.style.boxShadow=''">
+
+          <div class="card-body" style="text-align:center;padding:28px 20px">
+
+            <div style="width:52px;height:52px;border-radius:12px;background:#e0f2fe;display:flex;align-items:center;justify-content:center;margin:0 auto 14px">
+
+              <svg fill="none" stroke="#0891b2" viewBox="0 0 24 24" stroke-width="1.75" style="width:26px;height:26px"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+
+            </div>
+
+            <div style="font-weight:700;font-size:15px;margin-bottom:4px">Ecommerce Reports</div>
+
+            <div style="font-size:12px;color:var(--text2);margin-bottom:12px">Amazon, Flipkart, Meesho performance</div>
+
+            <span class="badge badge-gray">6 Reports</span>
+
+          </div>
+
+        </div>
+
+        <div class="card" style="cursor:pointer;transition:var(--transition);border:2px dashed var(--border2)" onmouseover="this.style.boxShadow='var(--shadow-md)'" onmouseout="this.style.boxShadow=''">
+
+          <div class="card-body" style="text-align:center;padding:28px 20px">
+
+            <div style="font-size:28px;margin-bottom:10px">⚙️</div>
+
+            <div style="font-weight:700;font-size:15px;margin-bottom:4px">Custom Reports</div>
+
+            <div style="font-size:12px;color:var(--text2);margin-bottom:12px">Build your own report with custom filters</div>
+
+            <span class="badge badge-info">Coming Soon</span>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+
+    <!-- ==================== SETTINGS ==================== -->
+
+    <div class="page" id="page-settings">
+
+      <div class="page-header">
+
+        <div><div class="page-title">Settings</div><div class="page-subtitle">Configure your ERP system preferences</div></div>
+
+      </div>
+
+      <div class="grid-2" style="gap:20px;align-items:start">
+
+        <div style="display:flex;flex-direction:column;gap:16px">
+
+          <div class="card">
+
+            <div class="card-header"><span class="card-title">Company Settings</span></div>
+
+            <div class="card-body">
+
+              <div class="form-grid" style="gap:12px">
+
+                <div class="form-group span-2"><label>Company Name</label><input class="form-control" value="Shree Ganesha Books & Stationery"></div>
+
+                <div class="form-group"><label>GSTIN</label><input class="form-control" value="09AABCU9603R1ZM"></div>
+
+                <div class="form-group"><label>PAN</label><input class="form-control" value="AABCU9603R"></div>
+
+                <div class="form-group"><label>Phone</label><input class="form-control" value="+91 9876543210"></div>
+
+                <div class="form-group"><label>Email</label><input class="form-control" value="admin@shreeganesha.com"></div>
+
+                <div class="form-group span-2"><label>Address</label><textarea class="form-control" rows="2">123, Book Market, Hazratganj, Lucknow, UP — 226001</textarea></div>
+
+              </div>
+
+              <button class="btn btn-primary mt-16 btn-sm">Save Changes</button>
+
+            </div>
+
+          </div>
+
+          <div class="card">
+
+            <div class="card-header"><span class="card-title">GST Settings</span></div>
+
+            <div class="card-body">
+
+              <div class="form-grid" style="gap:12px">
+
+                <div class="form-group"><label>GST State</label><select class="form-control"><option>Uttar Pradesh (09)</option></select></div>
+
+                <div class="form-group"><label>Filing Frequency</label><select class="form-control"><option>Monthly</option><option>Quarterly</option></select></div>
+
+                <div class="form-group span-2"><label>Default GST Rate</label><select class="form-control"><option>0% — Books & Publications</option><option>5%</option><option>12%</option><option>18%</option></select></div>
+
+              </div>
+
+              <button class="btn btn-primary mt-16 btn-sm">Save</button>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:16px">
+
+          <div class="card">
+
+            <div class="card-header"><span class="card-title">User Roles</span></div>
+
+            <div class="table-wrap">
+
+              <table>
+
+                <thead><tr><th>Role</th><th>Users</th><th>Access</th><th>Status</th></tr></thead>
+
+                <tbody>
+
+                  <tr><td class="td-bold">Administrator</td><td>1</td><td><span class="badge badge-success">Full Access</span></td><td><span class="status-dot status-active"></span></td></tr>
+
+                  <tr><td class="td-bold">Sales Manager</td><td>3</td><td><span class="badge badge-info">Sales + Inventory</span></td><td><span class="status-dot status-active"></span></td></tr>
+
+                  <tr><td class="td-bold">Purchase Manager</td><td>2</td><td><span class="badge badge-blue">Purchase + Inventory</span></td><td><span class="status-dot status-active"></span></td></tr>
+
+                  <tr><td class="td-bold">Cashier</td><td>4</td><td><span class="badge badge-gray">POS Only</span></td><td><span class="status-dot status-active"></span></td></tr>
+
+                  <tr><td class="td-bold">Warehouse</td><td>2</td><td><span class="badge badge-warning">Inventory Only</span></td><td><span class="status-dot status-active"></span></td></tr>
+
+                </tbody>
+
+              </table>
+
+            </div>
+
+            <div class="card-footer"><button class="btn btn-primary btn-sm">Add Role</button></div>
+
+          </div>
+
+          <div class="card">
+
+            <div class="card-header"><span class="card-title">Invoice Templates</span></div>
+
+            <div class="card-body">
+
+              <div style="display:flex;flex-direction:column;gap:10px">
+
+                <label style="display:flex;align-items:center;gap:10px;padding:10px;border:2px solid var(--primary);border-radius:8px;background:var(--primary-light);cursor:pointer">
+
+                  <input type="radio" name="inv-template" checked>
+
+                  <div><div style="font-weight:600;font-size:13px">Professional Blue</div><div style="font-size:12px;color:var(--text2)">Clean corporate design with blue header</div></div>
+
+                </label>
+
+                <label style="display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--border);border-radius:8px;cursor:pointer">
+
+                  <input type="radio" name="inv-template">
+
+                  <div><div style="font-weight:600;font-size:13px">Minimal White</div><div style="font-size:12px;color:var(--text2)">Simple, clean, printer-friendly layout</div></div>
+
+                </label>
+
+                <label style="display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--border);border-radius:8px;cursor:pointer">
+
+                  <input type="radio" name="inv-template">
+
+                  <div><div style="font-weight:600;font-size:13px">GST Compliant</div><div style="font-size:12px;color:var(--text2)">With HSN codes, CGST/SGST breakup</div></div>
+
+                </label>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+
+    <!-- ==================== SUPPLIER PORTAL ==================== -->
+
+    <div class="page" id="page-supplier-portal">
+
+      <div class="page-header">
+
+        <div>
+
+          <div style="display:inline-flex;align-items:center;gap:6px;background:var(--info-light);color:var(--info);padding:4px 10px;border-radius:4px;font-size:11px;font-weight:600;margin-bottom:8px">FUTURE MODULE — PREVIEW ONLY</div>
+
+          <div class="page-title">Supplier Portal</div>
+
+          <div class="page-subtitle">External portal for supplier order management</div>
+
+        </div>
+
+      </div>
+
+      <div class="grid-2" style="gap:20px">
+
+        <div class="card">
+
+          <div class="card-header"><span class="card-title">Active Suppliers</span></div>
+
+          <div class="table-wrap">
+
+            <table>
+
+              <thead><tr><th>Supplier</th><th>Orders</th><th>Status</th><th>Action</th></tr></thead>
+
+              <tbody>
+
+                <tr><td class="td-bold">S Chand & Co.</td><td>3 pending</td><td><span class="badge badge-success">Active</span></td><td><button class="btn btn-secondary btn-sm">View Portal</button></td></tr>
+
+                <tr><td class="td-bold">Navneet Pub.</td><td>1 pending</td><td><span class="badge badge-success">Active</span></td><td><button class="btn btn-secondary btn-sm">View Portal</button></td></tr>
+
+                <tr><td class="td-bold">Camlin Ltd.</td><td>2 pending</td><td><span class="badge badge-warning">Awaiting</span></td><td><button class="btn btn-secondary btn-sm">View Portal</button></td></tr>
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+        </div>
+
+        <div class="card">
+
+          <div class="card-header"><span class="card-title">Portal Features (Coming Soon)</span></div>
+
+          <div class="card-body">
+
+            <div style="display:flex;flex-direction:column;gap:10px">
+
+              <div class="flex gap-12"><span style="color:var(--success)">✓</span><span class="text-muted" style="font-size:13px">View assigned Purchase Orders</span></div>
+
+              <div class="flex gap-12"><span style="color:var(--success)">✓</span><span class="text-muted" style="font-size:13px">Accept or reject orders with reason</span></div>
+
+              <div class="flex gap-12"><span style="color:var(--success)">✓</span><span class="text-muted" style="font-size:13px">Update stock availability & quantity</span></div>
+
+              <div class="flex gap-12"><span style="color:var(--success)">✓</span><span class="text-muted" style="font-size:13px">Update expected delivery days</span></div>
+
+              <div class="flex gap-12"><span style="color:var(--success)">✓</span><span class="text-muted" style="font-size:13px">Upload quotation PDFs</span></div>
+
+              <div class="flex gap-12"><span style="color:var(--success)">✓</span><span class="text-muted" style="font-size:13px">Real-time order status notifications</span></div>
+
+            </div>
+
+            <div class="alert alert-info mt-16"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/></svg><div style="font-size:12px">Supplier portal will have a separate login and interface. This screen shows what suppliers will experience.</div></div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+
+    <!-- ==================== PRINT CENTER ==================== -->
+
+    <div class="page" id="page-print-center">
+
+      <div class="page-header">
+
+        <div><div class="page-title">Print Center</div><div class="page-subtitle">Print, download, and export your data</div></div>
+
+      </div>
+
+      <div class="grid-3" style="gap:16px">
+
+        <div class="card">
+
+          <div class="card-header"><span class="card-title">Product List</span></div>
+
+          <div class="card-body" style="display:flex;flex-direction:column;gap:8px">
+
+            <div class="form-group"><label>Filter by Category</label><select class="form-control"><option>All Categories</option><option>CBSE Books</option><option>Stationery</option></select></div>
+
+            <button class="btn btn-primary btn-sm w-full">🖨️ Print</button>
+
+            <button class="btn btn-secondary btn-sm w-full">📄 Download PDF</button>
+
+            <button class="btn btn-secondary btn-sm w-full">📊 Export Excel</button>
+
+          </div>
+
+        </div>
+
+        <div class="card">
+
+          <div class="card-header"><span class="card-title">Inventory Report</span></div>
+
+          <div class="card-body" style="display:flex;flex-direction:column;gap:8px">
+
+            <div class="form-group"><label>Stock Status</label><select class="form-control"><option>All Items</option><option>Low Stock</option><option>Out of Stock</option></select></div>
+
+            <button class="btn btn-primary btn-sm w-full">🖨️ Print</button>
+
+            <button class="btn btn-secondary btn-sm w-full">📄 Download PDF</button>
+
+            <button class="btn btn-secondary btn-sm w-full">📊 Export Excel</button>
+
+          </div>
+
+        </div>
+
+        <div class="card">
+
+          <div class="card-header"><span class="card-title">Sales Report</span></div>
+
+          <div class="card-body" style="display:flex;flex-direction:column;gap:8px">
+
+            <div class="form-group"><label>Date Range</label><input class="form-control" type="date"></div>
+
+            <button class="btn btn-primary btn-sm w-full">🖨️ Print</button>
+
+            <button class="btn btn-secondary btn-sm w-full">📄 Download PDF</button>
+
+            <button class="btn btn-secondary btn-sm w-full">📊 Export Excel</button>
+
+          </div>
+
+        </div>
+
+        <div class="card">
+
+          <div class="card-header"><span class="card-title">Categories List</span></div>
+
+          <div class="card-body" style="display:flex;flex-direction:column;gap:8px">
+
+            <div style="font-size:13px;color:var(--text2);margin-bottom:4px">28 categories with subcategories</div>
+
+            <button class="btn btn-primary btn-sm w-full">🖨️ Print</button>
+
+            <button class="btn btn-secondary btn-sm w-full">📄 Download PDF</button>
+
+            <button class="btn btn-secondary btn-sm w-full">📊 Export Excel</button>
+
+          </div>
+
+        </div>
+
+        <div class="card">
+
+          <div class="card-header"><span class="card-title">Publishers List</span></div>
+
+          <div class="card-body" style="display:flex;flex-direction:column;gap:8px">
+
+            <div style="font-size:13px;color:var(--text2);margin-bottom:4px">186 publishers registered</div>
+
+            <button class="btn btn-primary btn-sm w-full">🖨️ Print</button>
+
+            <button class="btn btn-secondary btn-sm w-full">📄 Download PDF</button>
+
+            <button class="btn btn-secondary btn-sm w-full">📊 Export Excel</button>
+
+          </div>
+
+        </div>
+
+        <div class="card">
+
+          <div class="card-header"><span class="card-title">Supplier Directory</span></div>
+
+          <div class="card-body" style="display:flex;flex-direction:column;gap:8px">
+
+            <div style="font-size:13px;color:var(--text2);margin-bottom:4px">64 suppliers with contact details</div>
+
+            <button class="btn btn-primary btn-sm w-full">🖨️ Print</button>
+
+            <button class="btn btn-secondary btn-sm w-full">📄 Download PDF</button>
+
+            <button class="btn btn-secondary btn-sm w-full">📊 Export Excel</button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+
+    <!-- Placeholder pages -->
+
+    <div class="page" id="page-bulk-import"><div class="page-header"><div class="page-title">Bulk Import Products</div></div><div class="card"><div class="card-body" style="text-align:center;padding:60px 40px"><svg fill="none" stroke="var(--text3)" viewBox="0 0 24 24" stroke-width="1.5" style="width:48px;height:48px;margin:0 auto 16px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><div style="font-size:16px;font-weight:600;margin-bottom:8px">Import Products via Excel/CSV</div><div style="color:var(--text2);margin-bottom:20px">Download template, fill data, upload to import 100s of products at once</div><div class="flex gap-8" style="justify-content:center"><button class="btn btn-secondary">Download Template</button><button class="btn btn-primary">Upload File</button></div></div></div></div>
+
+    <div class="page" id="page-categories"><div class="page-header"><div class="page-title">Product Categories</div><div class="page-actions"><button class="btn btn-primary btn-sm">Add Category</button></div></div><div class="card"><div class="table-wrap"><table><thead><tr><th>Category</th><th>Subcategories</th><th>Products</th><th>Status</th><th>Actions</th></tr></thead><tbody><tr><td class="td-bold">Books — CBSE</td><td>12</td><td>842</td><td><span class="badge badge-success">Active</span></td><td><button class="btn btn-ghost btn-sm">Edit</button></td></tr><tr><td class="td-bold">Books — ICSE</td><td>10</td><td>634</td><td><span class="badge badge-success">Active</span></td><td><button class="btn btn-ghost btn-sm">Edit</button></td></tr><tr><td class="td-bold">Stationery</td><td>18</td><td>1,240</td><td><span class="badge badge-success">Active</span></td><td><button class="btn btn-ghost btn-sm">Edit</button></td></tr><tr><td class="td-bold">Craft Items</td><td>14</td><td>680</td><td><span class="badge badge-success">Active</span></td><td><button class="btn btn-ghost btn-sm">Edit</button></td></tr><tr><td class="td-bold">Art Supplies</td><td>9</td><td>420</td><td><span class="badge badge-success">Active</span></td><td><button class="btn btn-ghost btn-sm">Edit</button></td></tr><tr><td class="td-bold">Educational Toys</td><td>6</td><td>212</td><td><span class="badge badge-success">Active</span></td><td><button class="btn btn-ghost btn-sm">Edit</button></td></tr></tbody></table></div></div></div>
+
+    <div class="page" id="page-publishers"><div class="page-header"><div class="page-title">Publishers</div><div class="page-actions"><button class="btn btn-primary btn-sm">Add Publisher</button></div></div><div class="card"><div class="table-wrap"><table><thead><tr><th>Publisher</th><th>Location</th><th>Products</th><th>Rating</th><th>Status</th></tr></thead><tbody><tr><td class="td-bold">S Chand & Company</td><td>New Delhi</td><td>284</td><td>★ 4.8</td><td><span class="badge badge-success">Active</span></td></tr><tr><td class="td-bold">Navneet Publications</td><td>Mumbai</td><td>216</td><td>★ 4.5</td><td><span class="badge badge-success">Active</span></td></tr><tr><td class="td-bold">Oxford University Press</td><td>New Delhi</td><td>180</td><td>★ 4.7</td><td><span class="badge badge-success">Active</span></td></tr><tr><td class="td-bold">NCERT</td><td>New Delhi</td><td>312</td><td>★ 4.9</td><td><span class="badge badge-success">Active</span></td></tr><tr><td class="td-bold">Arihant Publications</td><td>Meerut</td><td>256</td><td>★ 4.2</td><td><span class="badge badge-success">Active</span></td></tr></tbody></table></div></div></div>
+
+    <div class="page" id="page-boards"><div class="page-header"><div class="page-title">Boards</div><div class="page-actions"><button class="btn btn-primary btn-sm">Add Board</button></div></div><div class="card"><div class="table-wrap"><table><thead><tr><th>Board</th><th>Short Name</th><th>Products</th><th>Classes</th><th>Status</th></tr></thead><tbody><tr><td class="td-bold">Central Board of Secondary Education</td><td>CBSE</td><td>1,240</td><td>Class 1–12</td><td><span class="badge badge-success">Active</span></td></tr><tr><td class="td-bold">Indian Certificate of Secondary Education</td><td>ICSE</td><td>840</td><td>Class 1–12</td><td><span class="badge badge-success">Active</span></td></tr><tr><td class="td-bold">Uttar Pradesh Madhyamik Shiksha Parishad</td><td>UP Board</td><td>620</td><td>Class 9–12</td><td><span class="badge badge-success">Active</span></td></tr><tr><td class="td-bold">Madhya Pradesh Board</td><td>MP Board</td><td>420</td><td>Class 9–12</td><td><span class="badge badge-success">Active</span></td></tr><tr><td class="td-bold">National Institute of Open Schooling</td><td>NIOS</td><td>180</td><td>Class 10–12</td><td><span class="badge badge-success">Active</span></td></tr></tbody></table></div></div></div>
+
+    <div class="page" id="page-authors"><div class="page-header"><div class="page-title">Authors</div><div class="page-actions"><button class="btn btn-primary btn-sm">Add Author</button></div></div><div class="card"><div class="table-wrap"><table><thead><tr><th>Author</th><th>Specialty</th><th>Books</th><th>Publisher</th></tr></thead><tbody><tr><td class="td-bold">R.D. Sharma</td><td>Mathematics</td><td>24</td><td>Dhanpat Rai</td></tr><tr><td class="td-bold">S.L. Arora</td><td>Physics</td><td>18</td><td>Dhanpat Rai</td></tr><tr><td class="td-bold">P. Bahadur</td><td>Chemistry</td><td>12</td><td>GRB Publications</td></tr><tr><td class="td-bold">H.C. Verma</td><td>Physics</td><td>8</td><td>Bharati Bhavan</td></tr></tbody></table></div></div></div>
+
+    <div class="page" id="page-brands"><div class="page-header"><div class="page-title">Brands</div><div class="page-actions"><button class="btn btn-primary btn-sm">Add Brand</button></div></div><div class="card"><div class="table-wrap"><table><thead><tr><th>Brand</th><th>Category</th><th>Products</th><th>Status</th></tr></thead><tbody><tr><td class="td-bold">Camlin (Kokuyo)</td><td>Art & Craft</td><td>186</td><td><span class="badge badge-success">Active</span></td></tr><tr><td class="td-bold">Classmate (ITC)</td><td>Notebooks & Stationery</td><td>142</td><td><span class="badge badge-success">Active</span></td></tr><tr><td class="td-bold">Faber-Castell</td><td>Art Supplies</td><td>124</td><td><span class="badge badge-success">Active</span></td></tr><tr><td class="td-bold">Apsara (Hindustan Pencils)</td><td>Pencils & Erasers</td><td>98</td><td><span class="badge badge-success">Active</span></td></tr><tr><td class="td-bold">Reynolds</td><td>Pens & Ballpoints</td><td>86</td><td><span class="badge badge-success">Active</span></td></tr></tbody></table></div></div></div>
+
+    <div class="page" id="page-price-management"><div class="page-header"><div class="page-title">Price Management</div><div class="page-actions"><button class="btn btn-primary btn-sm">Bulk Price Update</button></div></div><div class="alert alert-info"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/></svg><div>Use bulk price update to apply percentage changes across categories. Individual prices can be updated in Product Master.</div></div><div class="card"><div class="table-wrap"><table><thead><tr><th>Product</th><th>Cost Price</th><th>Selling Price</th><th>MRP</th><th>Margin%</th><th>Last Updated</th></tr></thead><tbody><tr><td class="td-bold">Math CBSE Class 10</td><td>₹120</td><td>₹195</td><td>₹220</td><td style="color:var(--success);font-weight:600">38.5%</td><td class="text-muted">1 Jun 2025</td></tr><tr><td class="td-bold">Camlin Geometry Box</td><td>₹72</td><td>₹120</td><td>₹145</td><td style="color:var(--success);font-weight:600">40.0%</td><td class="text-muted">5 Jun 2025</td></tr><tr><td class="td-bold">A4 Drawing Sheets</td><td>₹180</td><td>₹280</td><td>₹320</td><td style="color:var(--success);font-weight:600">35.7%</td><td class="text-muted">3 Jun 2025</td></tr></tbody></table></div></div></div>
+
+    <div class="page" id="page-barcode-management"><div class="page-header"><div class="page-title">Barcode Management</div><div class="page-actions"><button class="btn btn-primary btn-sm">Generate Barcodes</button><button class="btn btn-secondary btn-sm">Print Labels</button></div></div><div class="card"><div class="card-body" style="text-align:center;padding:40px"><div style="font-size:48px;margin-bottom:16px">|||||||||||||||</div><div style="font-weight:600;font-size:15px;margin-bottom:8px">Barcode Generation & Label Printing</div><div style="color:var(--text2);margin-bottom:20px">Generate EAN-13, QR codes, and print barcode labels for your products</div><div class="flex gap-8" style="justify-content:center"><button class="btn btn-secondary">Scan to Search</button><button class="btn btn-primary">Print Label Sheet</button></div></div></div></div>
+
+    <div class="page" id="page-stock-movement"><div class="page-header"><div class="page-title">Stock Movement</div></div><div class="card"><div class="table-wrap"><table><thead><tr><th>Date</th><th>Product</th><th>Type</th><th>Qty</th><th>From/To</th><th>Reference</th><th>Balance</th></tr></thead><tbody><tr><td>11 Jun 2025</td><td class="td-bold">Math CBSE Class 10</td><td><span class="badge badge-success">IN</span></td><td>+50</td><td>Purchase PO-441</td><td class="font-mono">PO-2025-441</td><td class="font-semibold">53</td></tr><tr><td>11 Jun 2025</td><td class="td-bold">Camlin Geometry Box</td><td><span class="badge badge-danger">OUT</span></td><td>-10</td><td>Sale INV-1847</td><td class="font-mono">INV-2025-1847</td><td class="font-semibold">8</td></tr><tr><td>10 Jun 2025</td><td class="td-bold">A4 Drawing Sheets</td><td><span class="badge badge-success">IN</span></td><td>+100</td><td>Purchase PO-440</td><td class="font-mono">PO-2025-440</td><td class="font-semibold">112</td></tr><tr><td>10 Jun 2025</td><td class="td-bold">Faber Pencils 24</td><td><span class="badge badge-warning">ADJ</span></td><td>-2</td><td>Stock Adjustment</td><td class="font-mono">ADJ-2025-089</td><td class="font-semibold">6</td></tr></tbody></table></div></div></div>
+
+    <div class="page" id="page-stock-transfer"><div class="page-header"><div class="page-title">Stock Transfer</div><div class="page-actions"><button class="btn btn-primary btn-sm">New Transfer</button></div></div><div class="card"><div class="card-body" style="text-align:center;padding:60px"><div style="color:var(--text3);font-size:14px">Transfer stock between warehouse locations or branches</div><button class="btn btn-primary mt-16">Create Stock Transfer</button></div></div></div>
+
+    <div class="page" id="page-stock-adjustment"><div class="page-header"><div class="page-title">Stock Adjustment</div><div class="page-actions"><button class="btn btn-primary btn-sm">New Adjustment</button></div></div><div class="card"><div class="table-wrap"><table><thead><tr><th>Adj. No.</th><th>Date</th><th>Product</th><th>Adj. Qty</th><th>Reason</th><th>Status</th></tr></thead><tbody><tr><td class="font-mono">ADJ-2025-089</td><td>10 Jun 2025</td><td>Faber Pencils 24</td><td>-2</td><td>Damaged goods</td><td><span class="badge badge-success">Approved</span></td></tr><tr><td class="font-mono">ADJ-2025-088</td><td>8 Jun 2025</td><td>Old Notebook Stock</td><td>-15</td><td>Physical count difference</td><td><span class="badge badge-success">Approved</span></td></tr><tr><td class="font-mono">ADJ-2025-087</td><td>5 Jun 2025</td><td>Correction Fluid</td><td>+10</td><td>Found in back storage</td><td><span class="badge badge-warning">Pending</span></td></tr></tbody></table></div></div></div>
+
+    <div class="page" id="page-stock-aging"><div class="page-header"><div class="page-title">Stock Aging Analysis</div></div><div class="alert alert-warning"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg><div>4 products with stock older than 90 days detected. Consider markdown pricing or bundle deals.</div></div><div class="card"><div class="table-wrap"><table><thead><tr><th>Product</th><th>0-30 Days</th><th>31-60 Days</th><th>61-90 Days</th><th>90+ Days</th><th>Total Value</th><th>Risk</th></tr></thead><tbody><tr><td class="td-bold">Math CBSE Class 10</td><td>40</td><td>10</td><td>3</td><td>0</td><td>₹10,335</td><td><span class="badge badge-success">Low</span></td></tr><tr><td class="td-bold">Old Syllabus Math 2019</td><td>0</td><td>0</td><td>8</td><td>34</td><td>₹7,560</td><td><span class="badge badge-danger">High</span></td></tr><tr><td class="td-bold">Drawing Book B4 (old)</td><td>0</td><td>2</td><td>6</td><td>22</td><td>₹2,640</td><td><span class="badge badge-warning">Medium</span></td></tr></tbody></table></div></div></div>
+
+    <div class="page" id="page-inventory-valuation"><div class="page-header"><div class="page-title">Inventory Valuation</div></div><div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:16px"><div class="kpi-card kpi-blue"><div class="kpi-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div class="kpi-value">₹84.2L</div><div class="kpi-label">Total Stock Value (Cost)</div></div><div class="kpi-card kpi-green"><div class="kpi-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg></div><div class="kpi-value">₹1.28Cr</div><div class="kpi-label">Total Stock Value (MRP)</div></div><div class="kpi-card kpi-orange"><div class="kpi-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg></div><div class="kpi-value">₹3.2L</div><div class="kpi-label">Dead Stock Value</div></div></div><div class="card"><div class="table-wrap"><table><thead><tr><th>Category</th><th>SKUs</th><th>Total Qty</th><th>Cost Value</th><th>MRP Value</th><th>Potential Margin</th></tr></thead><tbody><tr><td class="td-bold">Books — CBSE</td><td>842</td><td>18,420</td><td>₹28.4L</td><td>₹42.6L</td><td style="color:var(--success);font-weight:600">₹14.2L</td></tr><tr><td class="td-bold">Stationery</td><td>1,240</td><td>42,800</td><td>₹22.1L</td><td>₹34.8L</td><td style="color:var(--success);font-weight:600">₹12.7L</td></tr><tr><td class="td-bold">Craft Items</td><td>680</td><td>15,600</td><td>₹18.6L</td><td>₹28.4L</td><td style="color:var(--success);font-weight:600">₹9.8L</td></tr><tr><td class="td-bold">Art Supplies</td><td>420</td><td>8,900</td><td>₹12.4L</td><td>₹18.2L</td><td style="color:var(--success);font-weight:600">₹5.8L</td></tr></tbody></table></div></div></div>
+
+    <div class="page" id="page-out-of-stock"><div class="page-header"><div class="page-title">Out of Stock Products</div><div class="page-actions"><button class="btn btn-primary btn-sm" onclick="showPage('auto-purchase')">Create Purchase Orders</button></div></div><div class="card"><div class="table-wrap"><table><thead><tr><th>Product</th><th>Category</th><th>Last Stock</th><th>Days Out</th><th>Supplier</th><th>Action</th></tr></thead><tbody><tr><td class="td-bold">English Grammar ICSE Cl.9</td><td><span class="badge badge-info">ICSE Books</span></td><td>0</td><td>3 days</td><td>Oxford Press</td><td><button class="btn btn-primary btn-sm" onclick="showPage('auto-purchase')">Order Now</button></td></tr><tr><td class="td-bold">Fevicol Glue Stick 15g</td><td><span class="badge badge-gray">Stationery</span></td><td>0</td><td>5 days</td><td>Pidilite</td><td><button class="btn btn-primary btn-sm" onclick="showPage('auto-purchase')">Order Now</button></td></tr><tr><td class="td-bold">Watercolor Set 24</td><td><span class="badge badge-purple">Art Supplies</span></td><td>0</td><td>1 day</td><td>Camlin Ltd.</td><td><button class="btn btn-primary btn-sm" onclick="showPage('auto-purchase')">Order Now</button></td></tr><tr><td class="td-bold">Hindi Grammar CBSE Cl.8</td><td><span class="badge badge-blue">CBSE Books</span></td><td>0</td><td>7 days</td><td>S Chand</td><td><button class="btn btn-primary btn-sm" onclick="showPage('auto-purchase')">Order Now</button></td></tr></tbody></table></div></div></div>
+
+    <div class="page" id="page-supplier-quotations"><div class="page-header"><div class="page-title">Supplier Quotations</div><div class="page-actions"><button class="btn btn-primary btn-sm">Request Quotation</button></div></div><div class="card"><div class="table-wrap"><table><thead><tr><th>Quotation #</th><th>Supplier</th><th>Date</th><th>Items</th><th>Total</th><th>Status</th><th>Action</th></tr></thead><tbody><tr><td class="font-mono">QT-2025-128</td><td class="td-bold">S Chand & Co.</td><td>10 Jun 2025</td><td>24</td><td>₹96,500</td><td><span class="badge badge-success">Approved</span></td><td><button class="btn btn-secondary btn-sm">Convert to PO</button></td></tr><tr><td class="font-mono">QT-2025-127</td><td class="td-bold">Navneet Pub.</td><td>9 Jun 2025</td><td>18</td><td>₹54,300</td><td><span class="badge badge-warning">Under Review</span></td><td><button class="btn btn-secondary btn-sm">Review</button></td></tr><tr><td class="font-mono">QT-2025-126</td><td class="td-bold">Arihant Pub.</td><td>8 Jun 2025</td><td>31</td><td>₹42,100</td><td><span class="badge badge-info">Received</span></td><td><button class="btn btn-secondary btn-sm">Compare</button></td></tr></tbody></table></div></div></div>
+
+    <div class="page" id="page-goods-receipt"><div class="page-header"><div class="page-title">Goods Receipt</div><div class="page-actions"><button class="btn btn-primary btn-sm">New GRN</button></div></div><div class="card"><div class="table-wrap"><table><thead><tr><th>GRN #</th><th>PO Reference</th><th>Supplier</th><th>Date</th><th>Items</th><th>Status</th></tr></thead><tbody><tr><td class="font-mono">GRN-2025-224</td><td class="font-mono">PO-2025-436</td><td class="td-bold">Arihant Pub.</td><td>10 Jun 2025</td><td>16</td><td><span class="badge badge-success">Completed</span></td></tr><tr><td class="font-mono">GRN-2025-223</td><td class="font-mono">PO-2025-435</td><td class="td-bold">Camlin Ltd.</td><td>9 Jun 2025</td><td>22</td><td><span class="badge badge-warning">Partial — 18/22</span></td></tr></tbody></table></div></div></div>
+
+    <div class="page" id="page-purchase-return"><div class="page-header"><div class="page-title">Purchase Return</div><div class="page-actions"><button class="btn btn-primary btn-sm">New Return</button></div></div><div class="card"><div class="table-wrap"><table><thead><tr><th>Return #</th><th>Supplier</th><th>PO Ref</th><th>Reason</th><th>Amount</th><th>Status</th></tr></thead><tbody><tr><td class="font-mono">PR-2025-018</td><td>Navneet Pub.</td><td class="font-mono">PO-2025-428</td><td>Damaged on delivery</td><td>₹4,800</td><td><span class="badge badge-success">Credit Received</span></td></tr><tr><td class="font-mono">PR-2025-017</td><td>S Chand & Co.</td><td class="font-mono">PO-2025-422</td><td>Wrong edition supplied</td><td>₹12,600</td><td><span class="badge badge-warning">Pending</span></td></tr></tbody></table></div></div></div>
+
+    <div class="page" id="page-supplier-ledger"><div class="page-header"><div class="page-title">Supplier Ledger</div></div><div class="card mb-16"><div class="card-body" style="padding:12px 16px"><div class="filters-bar" style="margin:0"><select class="filter-select" style="width:180px"><option>S Chand & Company</option><option>Navneet Pub.</option><option>Camlin Ltd.</option></select><input class="filter-input" type="date" style="width:130px"><input class="filter-input" type="date" style="width:130px"></div></div></div><div class="card"><div class="table-wrap"><table><thead><tr><th>Date</th><th>Particulars</th><th>Dr (₹)</th><th>Cr (₹)</th><th>Balance (₹)</th></tr></thead><tbody><tr><td>1 Jun 2025</td><td>Opening Balance</td><td>—</td><td>—</td><td class="font-semibold">42,000 Dr</td></tr><tr><td>4 Jun 2025</td><td>PO-2025-431 — Goods Received</td><td>84,600</td><td>—</td><td class="font-semibold" style="color:var(--danger)">1,26,600 Dr</td></tr><tr><td>8 Jun 2025</td><td>Payment via NEFT</td><td>—</td><td>1,00,000</td><td class="font-semibold" style="color:var(--warning)">26,600 Dr</td></tr><tr><td>10 Jun 2025</td><td>PO-2025-441 — Invoice Received</td><td>96,500</td><td>—</td><td class="font-semibold" style="color:var(--danger)">1,23,100 Dr</td></tr></tbody></table></div></div></div>
+
+    <div class="page" id="page-sales-orders"><div class="page-header"><div class="page-title">Sales Orders</div><div class="page-actions"><button class="btn btn-primary btn-sm" onclick="showPage('sales-invoice')">New Order</button></div></div><div class="card"><div class="table-wrap"><table><thead><tr><th>Order #</th><th>Customer</th><th>Date</th><th>Items</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead><tbody><tr><td class="font-mono">SO-2025-3841</td><td class="td-bold">DPS Noida — Branch 2</td><td>11 Jun 2025</td><td>14</td><td>₹42,100</td><td><span class="badge badge-info">Processing</span></td><td><button class="btn btn-secondary btn-sm" onclick="showPage('sales-invoice')">Convert to Invoice</button></td></tr><tr><td class="font-mono">SO-2025-3840</td><td class="td-bold">Rajiv School</td><td>10 Jun 2025</td><td>28</td><td>₹86,400</td><td><span class="badge badge-success">Delivered</span></td><td><button class="btn btn-secondary btn-sm" onclick="showPage('sales-invoice')">View Invoice</button></td></tr><tr><td class="font-mono">SO-2025-3839</td><td class="td-bold">Sunita Stationery</td><td>9 Jun 2025</td><td>8</td><td>₹18,600</td><td><span class="badge badge-warning">Pending</span></td><td><button class="btn btn-secondary btn-sm" onclick="showPage('delivery-challan')">Create DC</button></td></tr></tbody></table></div></div></div>
+
+    <div class="page" id="page-delivery-challan"><div class="page-header"><div class="page-title">Delivery Challan</div><div class="page-actions"><button class="btn btn-primary btn-sm">New Challan</button></div></div><div class="card"><div class="table-wrap"><table><thead><tr><th>DC #</th><th>Customer</th><th>Date</th><th>SO Reference</th><th>Items</th><th>Status</th></tr></thead><tbody><tr><td class="font-mono">DC-2025-612</td><td class="td-bold">DPS Noida</td><td>11 Jun 2025</td><td class="font-mono">SO-2025-3841</td><td>14</td><td><span class="badge badge-success">Delivered</span></td></tr><tr><td class="font-mono">DC-2025-611</td><td class="td-bold">Rajiv School</td><td>10 Jun 2025</td><td class="font-mono">SO-2025-3840</td><td>28</td><td><span class="badge badge-info">In Transit</span></td></tr></tbody></table></div></div></div>
+
+    <div class="page" id="page-sales-return"><div class="page-header"><div class="page-title">Sales Return</div><div class="page-actions"><button class="btn btn-primary btn-sm">New Return</button></div></div><div class="card"><div class="table-wrap"><table><thead><tr><th>Return #</th><th>Customer</th><th>Invoice Ref</th><th>Reason</th><th>Amount</th><th>Status</th></tr></thead><tbody><tr><td class="font-mono">SR-2025-042</td><td>Meena Patel</td><td class="font-mono">INV-2025-1820</td><td>Wrong item delivered</td><td>₹890</td><td><span class="badge badge-success">Refunded</span></td></tr><tr><td class="font-mono">SR-2025-041</td><td>Rohan Arts</td><td class="font-mono">INV-2025-1812</td><td>Damaged product</td><td>₹2,400</td><td><span class="badge badge-warning">Pending</span></td></tr></tbody></table></div></div></div>
+
+    <div class="page" id="page-customer-ledger"><div class="page-header"><div class="page-title">Customer Ledger</div></div><div class="card mb-16"><div class="card-body" style="padding:12px 16px"><div class="filters-bar" style="margin:0"><select class="filter-select" style="width:180px"><option>DPS Noida</option><option>Rajiv School</option><option>Sunita Sharma</option></select><input class="filter-input" type="date" style="width:130px"><input class="filter-input" type="date" style="width:130px"></div></div></div><div class="card"><div class="table-wrap"><table><thead><tr><th>Date</th><th>Particulars</th><th>Dr (₹)</th><th>Cr (₹)</th><th>Balance (₹)</th></tr></thead><tbody><tr><td>1 Jun 2025</td><td>Opening Balance</td><td>—</td><td>—</td><td>12,000 Cr</td></tr><tr><td>5 Jun 2025</td><td>INV-2025-1832 — Sales</td><td>—</td><td>36,400</td><td class="font-semibold">48,400 Cr</td></tr><tr><td>8 Jun 2025</td><td>Payment Received — NEFT</td><td>48,400</td><td>—</td><td class="font-semibold" style="color:var(--success)">NIL</td></tr><tr><td>11 Jun 2025</td><td>INV-2025-1848 — Sales</td><td>—</td><td>42,100</td><td class="font-semibold" style="color:var(--danger)">42,100 Cr</td></tr></tbody></table></div></div></div>
+
+
+
+  </div>
+
+</div>
+
+</div>
+
+
+
+<!-- ECOMMERCE MODAL -->
+
+<div id="ecom-modal" style="display:none">
+
+  <div class="modal-overlay" onclick="if(event.target===this)closeEcomModal()">
+
+    <div class="modal modal-lg">
+
+      <div class="modal-header">
+
+        <div class="modal-title">Ecommerce Credentials & Digital Assets</div>
+
+        <button class="modal-close" onclick="closeEcomModal()">✕</button>
+
+      </div>
+
+      <div class="modal-body">
+
+        <div class="tabs">
+
+          <div class="tab active" onclick="switchEcomTab(this,'ecom-seo')">SEO & Meta</div>
+
+          <div class="tab" onclick="switchEcomTab(this,'ecom-content')">Content</div>
+
+          <div class="tab" onclick="switchEcomTab(this,'ecom-media')">Media & Shipping</div>
+
+          <div class="tab" onclick="switchEcomTab(this,'ecom-marketplaces')">Marketplaces</div>
+
+        </div>
+
+        <div id="ecom-seo">
+
+          <div class="form-grid" style="gap:14px">
+
+            <div class="form-group span-2"><label>SEO Title</label><input class="form-control" placeholder="Mathematics Textbook CBSE Class 10 — S Chand Publication"></div>
+
+            <div class="form-group span-2"><label>SEO Description (160 chars max)</label><textarea class="form-control" rows="2" placeholder="Buy Mathematics CBSE Class 10 textbook online. Best price guaranteed. S Chand Publication, 2024-25 edition."></textarea></div>
+
+            <div class="form-group span-2"><label>Meta Keywords (comma-separated)</label><input class="form-control" placeholder="math class 10, cbse books, mathematics textbook, class 10 maths"></div>
+
+            <div class="form-group span-2"><label>Marketplace Category (Amazon / Flipkart)</label><input class="form-control" placeholder="Books > Education & Reference > School Textbooks"></div>
+
+          </div>
+
+        </div>
+
+        <div id="ecom-content" style="display:none">
+
+          <div class="form-grid" style="gap:14px">
+
+            <div class="form-group span-2"><label>Product Description (HTML allowed)</label><textarea class="form-control" rows="5" placeholder="Full product description for ecommerce listings..."></textarea></div>
+
+            <div class="form-group span-2"><label>Product Highlights (one per line)</label><textarea class="form-control" rows="4" placeholder="• CBSE Approved Syllabus 2024-25&#10;• Written by expert educators&#10;• Clear explanations with solved examples&#10;• Practice exercises with answers"></textarea></div>
+
+            <div class="form-group span-2"><label>Search Keywords (for internal search)</label><input class="form-control" placeholder="maths, math, mathematics, class 10, std 10, cbse, board exam"></div>
+
+          </div>
+
+        </div>
+
+        <div id="ecom-media" style="display:none">
+
+          <div class="grid-2" style="gap:14px">
+
+            <div class="form-group"><label>Product Weight (grams)</label><input class="form-control" type="number" placeholder="450"></div>
+
+            <div class="form-group"><label>Packaging Weight (grams)</label><input class="form-control" type="number" placeholder="480"></div>
+
+            <div class="form-group"><label>Length (cm)</label><input class="form-control" type="number" placeholder="28"></div>
+
+            <div class="form-group"><label>Width (cm)</label><input class="form-control" type="number" placeholder="21"></div>
+
+            <div class="form-group"><label>Height (cm)</label><input class="form-control" type="number" placeholder="2"></div>
+
+            <div class="form-group"><label>Shipping Category</label><select class="form-control"><option>Standard</option><option>Heavy</option><option>Fragile</option></select></div>
+
+            <div class="form-group span-2"><label>Product Images</label><div style="border:2px dashed var(--border2);border-radius:8px;padding:24px;text-align:center;cursor:pointer;color:var(--text2)"><div style="font-size:13px">Click to upload product images</div><div style="font-size:11px;margin-top:4px;color:var(--text3)">JPG, PNG up to 5MB each. Minimum 500×500px</div></div></div>
+
+          </div>
+
+        </div>
+
+        <div id="ecom-marketplaces" style="display:none">
+
+          <div class="grid-3" style="gap:14px">
+
+            <div><div style="font-weight:600;font-size:13px;margin-bottom:10px;padding:8px 12px;background:#ff9900;color:white;border-radius:6px">Amazon India</div>
+
+              <div class="form-group mb-8"><label>ASIN</label><input class="form-control" placeholder="B08XYZ1234"></div>
+
+              <div class="form-group mb-8"><label>Amazon Category</label><input class="form-control" placeholder="Textbooks & Study Guides"></div>
+
+              <div class="form-group"><label>Fulfillment</label><select class="form-control"><option>FBA</option><option>Self-ship</option></select></div>
+
+            </div>
+
+            <div><div style="font-weight:600;font-size:13px;margin-bottom:10px;padding:8px 12px;background:#2874f0;color:white;border-radius:6px">Flipkart</div>
+
+              <div class="form-group mb-8"><label>FSN</label><input class="form-control" placeholder="BKFHYGT12345"></div>
+
+              <div class="form-group mb-8"><label>Flipkart Category</label><input class="form-control" placeholder="Books > Academic & Education"></div>
+
+              <div class="form-group"><label>Fulfillment</label><select class="form-control"><option>FAssured</option><option>Self-ship</option></select></div>
+
+            </div>
+
+            <div><div style="font-weight:600;font-size:13px;margin-bottom:10px;padding:8px 12px;background:#f43397;color:white;border-radius:6px">Meesho</div>
+
+              <div class="form-group mb-8"><label>Supplier SKU</label><input class="form-control" placeholder="BOOK-CL10-CBSE-MATH"></div>
+
+              <div class="form-group mb-8"><label>Meesho Category</label><input class="form-control" placeholder="Books & Stationery > Books"></div>
+
+              <div class="form-group"><label>Price (incl. shipping)</label><input class="form-control" placeholder="₹225"></div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="modal-footer">
+
+        <button class="btn btn-secondary" onclick="closeEcomModal()">Cancel</button>
+
+        <button class="btn btn-primary">Save Ecommerce Data</button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+
+<!-- INVOICE PREVIEW MODAL -->
+
+<div id="invoice-modal" style="display:none">
+
+  <div class="modal-overlay" onclick="if(event.target===this)closeInvoiceModal()">
+
+    <div class="modal modal-lg">
+
+      <div class="modal-header">
+
+        <div class="modal-title">Invoice Preview — INV-2025-1848</div>
+
+        <div class="flex gap-8">
+
+          <button class="btn btn-secondary btn-sm">Download PDF</button>
+
+          <button class="btn btn-primary btn-sm">Print</button>
+
+          <button class="modal-close" onclick="closeInvoiceModal()">✕</button>
+
+        </div>
+
+      </div>
+
+      <div class="modal-body" style="padding:0">
+
+        <div class="invoice-preview">
+
+          <div class="invoice-header">
+
+            <div class="flex-between">
+
+              <div>
+
+                <div style="font-size:22px;font-weight:700;margin-bottom:4px">Shree Ganesha Books & Stationery</div>
+
+                <div style="opacity:0.85;font-size:13px">123, Book Market, Hazratganj, Lucknow — 226001</div>
+
+                <div style="opacity:0.85;font-size:13px">GSTIN: 09AABCU9603R1ZM | Ph: +91 9876543210</div>
+
+              </div>
+
+              <div style="text-align:right">
+
+                <div style="font-size:28px;font-weight:300;letter-spacing:2px;opacity:0.9">INVOICE</div>
+
+                <div style="font-size:14px;margin-top:4px;opacity:0.85">INV-2025-1848</div>
+
+                <div style="font-size:13px;opacity:0.75">11 June 2025</div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <div class="invoice-body">
+
+            <div class="grid-2" style="margin-bottom:20px;gap:20px">
+
+              <div><div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;color:var(--text2);margin-bottom:6px">Bill To</div><div style="font-weight:600;font-size:15px">DPS Noida — Branch 2</div><div style="font-size:13px;color:var(--text2);line-height:1.8">Sector 44, Noida, UP — 201301<br>GSTIN: 09AABCD1234E1ZM<br>Ph: +91 9876501234</div></div>
+
+              <div style="text-align:right"><div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;color:var(--text2);margin-bottom:6px">Payment</div><div style="font-weight:600">UPI Payment</div><div style="font-size:13px;color:var(--text2)">Due: 11 June 2025</div></div>
+
+            </div>
+
+            <table style="width:100%;border-collapse:collapse;margin-bottom:20px">
+
+              <thead style="background:var(--surface2)"><tr><th style="padding:10px;text-align:left;font-size:11px;font-weight:600;text-transform:uppercase;color:var(--text2);border-bottom:1px solid var(--border)">#</th><th style="padding:10px;text-align:left;font-size:11px;font-weight:600;text-transform:uppercase;color:var(--text2);border-bottom:1px solid var(--border)">Product</th><th style="padding:10px;text-align:center;font-size:11px;font-weight:600;text-transform:uppercase;color:var(--text2);border-bottom:1px solid var(--border)">HSN</th><th style="padding:10px;text-align:center;font-size:11px;font-weight:600;text-transform:uppercase;color:var(--text2);border-bottom:1px solid var(--border)">Qty</th><th style="padding:10px;text-align:right;font-size:11px;font-weight:600;text-transform:uppercase;color:var(--text2);border-bottom:1px solid var(--border)">Rate</th><th style="padding:10px;text-align:right;font-size:11px;font-weight:600;text-transform:uppercase;color:var(--text2);border-bottom:1px solid var(--border)">GST</th><th style="padding:10px;text-align:right;font-size:11px;font-weight:600;text-transform:uppercase;color:var(--text2);border-bottom:1px solid var(--border)">Amount</th></tr></thead>
+
+              <tbody>
+
+                <tr><td style="padding:10px;border-bottom:1px solid var(--border)">1</td><td style="padding:10px;border-bottom:1px solid var(--border)"><div style="font-weight:500">Mathematics Textbook CBSE Class 10</div><div style="font-size:11px;color:var(--text3)">S Chand & Co. | Ed. 2024-25</div></td><td style="padding:10px;border-bottom:1px solid var(--border);text-align:center;font-family:var(--font-mono);font-size:12px">4901</td><td style="padding:10px;border-bottom:1px solid var(--border);text-align:center">5</td><td style="padding:10px;border-bottom:1px solid var(--border);text-align:right">₹195.00</td><td style="padding:10px;border-bottom:1px solid var(--border);text-align:right;font-size:12px;color:var(--text2)">0%</td><td style="padding:10px;border-bottom:1px solid var(--border);text-align:right;font-weight:500">₹975.00</td></tr>
+
+                <tr><td style="padding:10px;border-bottom:1px solid var(--border)">2</td><td style="padding:10px;border-bottom:1px solid var(--border)"><div style="font-weight:500">Camlin Geometry Box Set</div><div style="font-size:11px;color:var(--text3)">Camlin Ltd. | Premium Set</div></td><td style="padding:10px;border-bottom:1px solid var(--border);text-align:center;font-family:var(--font-mono);font-size:12px">9608</td><td style="padding:10px;border-bottom:1px solid var(--border);text-align:center">10</td><td style="padding:10px;border-bottom:1px solid var(--border);text-align:right">₹114.00</td><td style="padding:10px;border-bottom:1px solid var(--border);text-align:right;font-size:12px;color:var(--text2)">12%</td><td style="padding:10px;border-bottom:1px solid var(--border);text-align:right;font-weight:500">₹1,140.00</td></tr>
+
+                <tr><td style="padding:10px;border-bottom:1px solid var(--border)">3</td><td style="padding:10px;border-bottom:1px solid var(--border)"><div style="font-weight:500">A4 Drawing Sheets (100 pack)</div><div style="font-size:11px;color:var(--text3)">Navneet Publications | 70 GSM</div></td><td style="padding:10px;border-bottom:1px solid var(--border);text-align:center;font-family:var(--font-mono);font-size:12px">4802</td><td style="padding:10px;border-bottom:1px solid var(--border);text-align:center">3</td><td style="padding:10px;border-bottom:1px solid var(--border);text-align:right">₹280.00</td><td style="padding:10px;border-bottom:1px solid var(--border);text-align:right;font-size:12px;color:var(--text2)">12%</td><td style="padding:10px;border-bottom:1px solid var(--border);text-align:right;font-weight:500">₹840.00</td></tr>
+
+              </tbody>
+
+            </table>
+
+            <div style="display:flex;justify-content:flex-end">
+
+              <div style="width:260px">
+
+                <div style="display:flex;justify-content:space-between;font-size:13px;padding:5px 0;color:var(--text2)"><span>Subtotal</span><span>₹2,955.00</span></div>
+
+                <div style="display:flex;justify-content:space-between;font-size:13px;padding:5px 0;color:var(--success)"><span>Discount</span><span>—</span></div>
+
+                <div style="display:flex;justify-content:space-between;font-size:13px;padding:5px 0;color:var(--text2)"><span>CGST</span><span>₹117.60</span></div>
+
+                <div style="display:flex;justify-content:space-between;font-size:13px;padding:5px 0;color:var(--text2)"><span>SGST</span><span>₹117.60</span></div>
+
+                <div style="border-top:2px solid var(--border);margin:6px 0"></div>
+
+                <div style="display:flex;justify-content:space-between;font-size:16px;font-weight:700;padding:4px 0"><span>Grand Total</span><span style="color:var(--primary)">₹3,190.20</span></div>
+
+              </div>
+
+            </div>
+
+            <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border);font-size:12px;color:var(--text3)">
+
+              <div style="font-weight:500;color:var(--text2);margin-bottom:4px">Terms & Conditions</div>
+
+              Goods once sold will not be taken back without prior intimation. This is a computer-generated invoice.
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+<script>
+
+const pages = {};
+
+document.querySelectorAll('.page').forEach(p => pages[p.id.replace('page-','')] = p);
+
+
+
+function showPage(id) {
+
+  Object.values(pages).forEach(p => p.classList.remove('active'));
+
+  const target = pages[id];
+
+  if (!target) return;
+
+  target.classList.add('active');
+
+  updateNav(id);
+
+  updateBreadcrumb(id);
+
+  if (id === 'dashboard') initCharts();
+
+  if (id === 'analytics') initForecastChart();
+
+  if (id === 'product-master') renderProductTable();
+
+  if (id === 'current-stock') renderStockTable();
+
+}
+
+
+
+function updateNav(id) {
+
+  document.querySelectorAll('.nav-link,.nav-sublink').forEach(el => el.classList.remove('active'));
+
+  document.querySelectorAll('.nav-submenu.open').forEach(menu => menu.classList.remove('open'));
+
+  document.querySelectorAll('.nav-link.open').forEach(el => el.classList.remove('open'));
+
+  const submenuLink = document.querySelector(`.nav-sublink[onclick*="'${id}'"]`);
+
+  if (submenuLink) {
+
+    submenuLink.classList.add('active');
+
+    const menu = submenuLink.closest('.nav-submenu');
+
+    if (menu) {
+
+      menu.classList.add('open');
+
+      const trigger = document.querySelector(`.nav-link[onclick*="${menu.id}"]`);
+
+      if (trigger) {
+
+        trigger.classList.add('open');
+
+        trigger.dataset.menu = menu.id;
+
+      }
+
+    }
+
+  }
+
+  const topLevelLink = document.querySelector(`.nav-link[onclick*="'${id}'"]`);
+
+  if (topLevelLink) {
+
+    topLevelLink.classList.add('active');
+
+  }
+
+}
+
+
+
+const breadcrumbs = {
+
+  dashboard: ['Dashboard', ''],
+
+  'product-master': ['Products', 'Product Master'],
+
+  'add-product': ['Products', 'Add Product'],
+
+  'bulk-import': ['Products', 'Bulk Import'],
+
+  categories: ['Products', 'Categories'],
+
+  boards: ['Products', 'Boards'],
+
+  publishers: ['Products', 'Publishers'],
+
+  authors: ['Products', 'Authors'],
+
+  brands: ['Products', 'Brands'],
+
+  'price-management': ['Products', 'Price Management'],
+
+  'barcode-management': ['Products', 'Barcode Management'],
+
+  'current-stock': ['Inventory', 'Current Stock'],
+
+  'stock-movement': ['Inventory', 'Stock Movement'],
+
+  'stock-transfer': ['Inventory', 'Stock Transfer'],
+
+  'stock-adjustment': ['Inventory', 'Stock Adjustment'],
+
+  'stock-aging': ['Inventory', 'Stock Aging'],
+
+  'inventory-valuation': ['Inventory', 'Inventory Valuation'],
+
+  'low-stock': ['Inventory', 'Low Stock'],
+
+  'out-of-stock': ['Inventory', 'Out of Stock'],
+
+  'purchase-orders': ['Purchase', 'Purchase Orders'],
+
+  'supplier-quotations': ['Purchase', 'Supplier Quotations'],
+
+  'supplier-comparison': ['Purchase', 'Supplier Comparison'],
+
+  'auto-purchase': ['Purchase', 'Auto Purchase Orders'],
+
+  'goods-receipt': ['Purchase', 'Goods Receipt'],
+
+  'purchase-return': ['Purchase', 'Purchase Return'],
+
+  'supplier-ledger': ['Purchase', 'Supplier Ledger'],
+
+  'sales-invoice': ['Sales', 'Sales Invoice'],
+
+  'pos-billing': ['Sales', 'POS Billing'],
+
+  'sales-orders': ['Sales', 'Sales Orders'],
+
+  'delivery-challan': ['Sales', 'Delivery Challan'],
+
+  'sales-return': ['Sales', 'Sales Return'],
+
+  'customer-ledger': ['Sales', 'Customer Ledger'],
+
+  reports: ['Reports', 'Report Center'],
+
+  analytics: ['Analytics', 'AI Insights'],
+
+  'supplier-portal': ['Supplier Portal', ''],
+
+  'print-center': ['Print Center', ''],
+
+  settings: ['Settings', ''],
+
+};
+
+
+
+function updateBreadcrumb(id) {
+
+  const bc = breadcrumbs[id] || ['', ''];
+
+  document.getElementById('bc-module').textContent = bc[0];
+
+  document.getElementById('bc-page').textContent = bc[1];
+
+  document.getElementById('bc-sep').style.display = bc[1] ? 'inline' : 'none';
+
+}
+
+
+
+function toggleMenu(el, menuId) {
+
+  const isOpen = el.classList.contains('open');
+
+  document.querySelectorAll('.nav-link.open').forEach(e => {
+
+    e.classList.remove('open');
+
+    if (e.dataset.menu) document.getElementById(e.dataset.menu)?.classList.remove('open');
+
+  });
+
+  if (!isOpen) {
+
+    el.classList.add('open');
+
+    el.dataset.menu = menuId;
+
+    document.getElementById(menuId)?.classList.add('open');
+
+  } else {
+
+    delete el.dataset.menu;
+
+  }
+
+}
+
+
+
+let sidebarCollapsed = false;
+
+function toggleSidebar() {
+
+  sidebarCollapsed = !sidebarCollapsed;
+
+  document.getElementById('sidebar').classList.toggle('collapsed', sidebarCollapsed);
+
+  document.getElementById('main').classList.toggle('collapsed', sidebarCollapsed);
+
+}
+
+
+
+function openEcomModal() { document.getElementById('ecom-modal').style.display='block'; }
+
+function closeEcomModal() { document.getElementById('ecom-modal').style.display='none'; }
+
+function openInvoicePreview() { document.getElementById('invoice-modal').style.display='block'; }
+
+function closeInvoiceModal() { document.getElementById('invoice-modal').style.display='none'; }
+
+function openPODetail() { /* future modal */ }
+
+
+
+function switchEcomTab(el, tabId) {
+
+  document.querySelectorAll('#ecom-modal .tab').forEach(t=>t.classList.remove('active'));
+
+  el.classList.add('active');
+
+  ['ecom-seo','ecom-content','ecom-media','ecom-marketplaces'].forEach(id=>{
+
+    document.getElementById(id).style.display = id===tabId?'block':'none';
+
+  });
+
+}
+
+
+
+let chartsInited = false;
+
+function initCharts() {
+
+  if (chartsInited) return;
+
+  chartsInited = true;
+
+  const months = ['Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun'];
+
+  const salesData = [8.2,9.1,11.4,14.8,18.2,22.1,19.4,16.8,14.2,12.6,15.8,18.4];
+
+  const purchaseData = [6.1,7.2,9.8,12.1,15.4,18.8,16.2,14.1,11.8,10.2,13.1,15.6];
+
+
+
+  new Chart(document.getElementById('salesTrendChart'), {
+
+    type:'line',
+
+    data:{
+
+      labels:months,
+
+      datasets:[
+
+        {label:'Sales (₹ Lakhs)',data:salesData,borderColor:'#3b82f6',backgroundColor:'rgba(59,130,246,0.08)',tension:0.4,fill:true,pointBackgroundColor:'#3b82f6',pointRadius:4},
+
+        {label:'Purchase (₹ Lakhs)',data:purchaseData,borderColor:'#10b981',backgroundColor:'rgba(16,185,129,0.05)',tension:0.4,fill:true,pointBackgroundColor:'#10b981',pointRadius:4}
+
+      ]
+
+    },
+
+    options:{responsive:true,plugins:{legend:{position:'top',labels:{font:{size:11},boxWidth:12}}},scales:{y:{grid:{color:'rgba(0,0,0,0.05)'},ticks:{font:{size:11},callback:v=>'₹'+v+'L'}},x:{grid:{display:false},ticks:{font:{size:11}}}}}
+
+  });
+
+
+
+  new Chart(document.getElementById('categoryChart'), {
+
+    type:'doughnut',
+
+    data:{
+
+      labels:['CBSE Books','Stationery','Craft Items','ICSE Books','Art Supplies','Other'],
+
+      datasets:[{data:[32,24,18,14,8,4],backgroundColor:['#3b82f6','#10b981','#f59e0b','#0891b2','#8b5cf6','#6b7280'],borderWidth:0,hoverOffset:6}]
+
+    },
+
+    options:{responsive:true,cutout:'65%',plugins:{legend:{position:'right',labels:{font:{size:11},boxWidth:10,padding:10}}}}
+
+  });
+
+
+
+  new Chart(document.getElementById('topProductsChart'), {
+
+    type:'bar',
+
+    data:{
+
+      labels:['Math Cl.10','Apsara Pencil','A4 Sheets','Geometry Box','Sci Cl.8'],
+
+      datasets:[{label:'Units Sold',data:[184,142,128,116,98],backgroundColor:'rgba(59,130,246,0.7)',borderRadius:4}]
+
+    },
+
+    options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{grid:{color:'rgba(0,0,0,0.05)'},ticks:{font:{size:10}}},x:{grid:{display:false},ticks:{font:{size:10}}}}}
+
+  });
+
+
+
+  new Chart(document.getElementById('supplierChart'), {
+
+    type:'bar',
+
+    data:{
+
+      labels:['S Chand','Navneet','Arihant','Orient','Oxford'],
+
+      datasets:[{label:'Rating',data:[4.8,4.5,4.1,3.9,4.6],backgroundColor:['#22c55e','#22c55e','#f59e0b','#ef4444','#22c55e'],borderRadius:4}]
+
+    },
+
+    options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{min:0,max:5,grid:{color:'rgba(0,0,0,0.05)'},ticks:{font:{size:10}}},x:{grid:{display:false},ticks:{font:{size:10}}}}}
+
+  });
+
+
+
+  new Chart(document.getElementById('purchaseTrendChart'), {
+
+    type:'line',
+
+    data:{
+
+      labels:months.slice(-6),
+
+      datasets:[{label:'Purchase (₹L)',data:purchaseData.slice(-6),borderColor:'#f59e0b',backgroundColor:'rgba(245,158,11,0.08)',tension:0.4,fill:true,pointBackgroundColor:'#f59e0b',pointRadius:4}]
+
+    },
+
+    options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{grid:{color:'rgba(0,0,0,0.05)'},ticks:{font:{size:11},callback:v=>'₹'+v+'L'}},x:{grid:{display:false},ticks:{font:{size:11}}}}}
+
+  });
+
+}
+
+
+
+let forecastInited = false;
+
+function initForecastChart() {
+
+  if (forecastInited) return; forecastInited = true;
+
+  const months = ['Jun 2025','Jul 2025','Aug 2025','Sep 2025'];
+
+  new Chart(document.getElementById('forecastChart'), {
+
+    type:'bar',
+
+    data:{
+
+      labels:months,
+
+      datasets:[
+
+        {label:'Books (Actual/Forecast)',data:[18.4,32.6,38.2,24.1],backgroundColor:'rgba(59,130,246,0.7)',borderRadius:4},
+
+        {label:'Craft & Art',data:[8.2,14.8,12.4,9.6],backgroundColor:'rgba(245,158,11,0.7)',borderRadius:4},
+
+        {label:'Stationery',data:[12.1,16.4,14.8,11.2],backgroundColor:'rgba(16,185,129,0.7)',borderRadius:4}
+
+      ]
+
+    },
+
+    options:{responsive:true,plugins:{legend:{position:'top',labels:{font:{size:11},boxWidth:12}}},scales:{y:{stacked:false,grid:{color:'rgba(0,0,0,0.05)'},ticks:{font:{size:11},callback:v=>'₹'+v+'L'}},x:{grid:{display:false},ticks:{font:{size:11}}}}}
+
+  });
+
+}
+
+
+
+const products = [
+
+  {name:'Mathematics Textbook CBSE Class 10',code:'PRD-1042',cat:'CBSE Books',pub:'S Chand & Co.',board:'CBSE',mrp:'₹220',sell:'₹195',stock:42,status:'active'},
+
+  {name:'Science Textbook ICSE Class 8',code:'PRD-1188',cat:'ICSE Books',pub:'Orient Longman',board:'ICSE',mrp:'₹280',sell:'₹240',stock:2,status:'low'},
+
+  {name:'Camlin Geometry Box Set Premium',code:'PRD-2156',cat:'Stationery',pub:'Camlin Ltd.',board:'—',mrp:'₹145',sell:'₹120',stock:8,status:'low'},
+
+  {name:'A4 Drawing Sheets 100 Pack (70 GSM)',code:'PRD-3301',cat:'Craft Items',pub:'Navneet Pub.',board:'—',mrp:'₹320',sell:'₹280',stock:12,status:'low'},
+
+  {name:'Faber-Castell Color Pencils 24 Shades',code:'PRD-2540',cat:'Art Supplies',pub:'Faber-Castell',board:'—',mrp:'₹350',sell:'₹280',stock:6,status:'low'}
+
+];
+
+function badgeClass(status) {
+
+  return status === 'active' ? 'badge-success' : 'badge-warning';
+
+}
+
+function formatCurrency(value) {
+
+  return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(value);
+
+}
+
+function renderProductTable() {
+
+  const tbody = document.getElementById('product-table-body');
+
+  if (!tbody) return;
+
+  tbody.innerHTML = products.map(item => `
+
+    <tr>
+
+      <td><input type="checkbox"></td>
+
+      <td>
+
+        <div class="td-bold">${item.name}</div>
+
+        <div class="text-sm text-muted font-mono">${item.code}</div>
+
+      </td>
+
+      <td class="td-code">${item.code}</td>
+
+      <td><span class="badge badge-blue">${item.cat}</span></td>
+
+      <td>${item.pub}</td>
+
+      <td>${item.board}</td>
+
+      <td>${item.mrp}</td>
+
+      <td>${item.sell}</td>
+
+      <td>${item.stock}</td>
+
+      <td><span class="badge ${badgeClass(item.status)}">${item.status === 'active' ? 'In Stock' : 'Low Stock'}</span></td>
+
+      <td><button class="btn btn-secondary btn-sm" onclick="showPage('add-product')">Edit</button></td>
+
+    </tr>
+
+  `).join('');
+
+}
+
+function renderStockTable() {
+
+  const tbody = document.getElementById('stock-table-body');
+
+  if (!tbody) return;
+
+  tbody.innerHTML = products.map(item => {
+
+    const opening = Math.max(5, item.stock + 8);
+
+    const incoming = Math.max(1, Math.floor(item.stock / 6) + 1);
+
+    const outgoing = Math.max(1, Math.floor(item.stock / 10) + 1);
+
+    const current = Math.max(0, opening + incoming - outgoing);
+
+    const min = Math.max(2, Math.floor(item.stock * 0.35));
+
+    const status = current <= min ? 'Low Stock' : 'In Stock';
+
+    return `
+
+      <tr>
+
+        <td><div class="td-bold">${item.name}</div><div class="text-sm text-muted font-mono">${item.code}</div></td>
+
+        <td>${item.code}</td>
+
+        <td><span class="badge badge-blue">${item.cat}</span></td>
+
+        <td>Rack ${Math.max(1, item.stock % 6 + 1)}</td>
+
+        <td>${opening}</td>
+
+        <td>${incoming}</td>
+
+        <td>${outgoing}</td>
+
+        <td>${current}</td>
+
+        <td>${min}</td>
+
+        <td>${Math.max(min + 5, item.stock + 10)}</td>
+
+        <td><span class="badge ${status === 'In Stock' ? 'badge-success' : 'badge-warning'}">${status}</span></td>
+
+        <td>${formatCurrency(current * Number(item.sell.replace(/[^0-9.]/g, '')))}</td>
+
+      </tr>
+
+    `;
+
+  }).join('');
+
+}
+
+function showToast(message, tone = 'info') {
+
+  const container = document.getElementById('toast-container');
+
+  if (!container) return;
+
+  const toast = document.createElement('div');
+
+  toast.className = `toast ${tone}`;
+
+  toast.textContent = message;
+
+  container.appendChild(toast);
+
+  window.setTimeout(() => {
+
+    toast.style.opacity = '0';
+
+    toast.style.transform = 'translateY(6px)';
+
+    window.setTimeout(() => toast.remove(), 220);
+
+  }, 2600);
+
+}
+
+function downloadDemoFile(label, extension, content) {
+
+  const blob = new Blob([content], { type: extension === 'csv' ? 'text/csv;charset=utf-8' : 'text/plain;charset=utf-8' });
+
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement('a');
+
+  link.href = url;
+
+  link.download = `${label.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'export'}.${extension}`;
+
+  link.click();
+
+  URL.revokeObjectURL(url);
+
+  showToast(`${label} download started.`, 'success');
+
+}
+
+function wireButtonActions() {
+
+  document.querySelectorAll('button').forEach(button => {
+
+    if (!button.type) button.type = 'button';
+
+  });
+
+  document.addEventListener('click', function (event) {
+
+    const button = event.target.closest('button');
+
+    if (!button || button.hasAttribute('onclick')) return;
+
+    const label = (button.textContent || '').replace(/\s+/g, ' ').trim();
+
+    const lower = label.toLowerCase();
+
+    if (/print/i.test(lower)) {
+
+      event.preventDefault();
+
+      showToast('Opening the print dialog…', 'info');
+
+      window.print();
+
+      return;
+
+    }
+
+    if (/download pdf/i.test(lower) || /export excel/i.test(lower) || /download template/i.test(lower)) {
+
+      event.preventDefault();
+
+      if (/pdf/i.test(lower)) {
+
+        downloadDemoFile(label, 'txt', 'ERP PDF export sample generated from the prototype dashboard.');
+
+      } else if (/excel/i.test(lower)) {
+
+        downloadDemoFile(label, 'csv', 'Item,Qty,Value\nBooks,120,540000\nStationery,80,240000');
+
+      } else {
+
+        downloadDemoFile(label, 'txt', 'ERP import template generated from the dashboard prototype.');
+
+      }
+
+      return;
+
+    }
+
+    event.preventDefault();
+
+    showToast(`Action ready: ${label || 'button'}.`, 'success');
+
+  }, true);
+
+}
+
+wireButtonActions();
+
+</script>
+
+</body>
+
+</html>
